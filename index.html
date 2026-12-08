@@ -1,0 +1,6391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>日语高频词 1–500 · 分屏速记</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #F7F5F0;
+      --ink: #1E242B;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    .font-jp {
+      font-family: 'Noto Sans JP', "Hiragino Sans", "Yu Gothic", sans-serif;
+    }
+    .card-stage {
+      perspective: 1200px;
+      touch-action: pan-y;
+    }
+    .flashcard {
+      will-change: transform, opacity;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .flashcard.animating {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    .blur-reveal {
+      filter: blur(7px);
+      opacity: 0.45;
+      transition: filter 0.2s ease, opacity 0.2s ease;
+      cursor: pointer;
+    }
+    .blur-reveal.revealed {
+      filter: none;
+      opacity: 1;
+      cursor: default;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ================= 第一界面：主界面 (Home View) ================= -->
+  <div id="view-home" class="flex-1 flex flex-col max-w-3xl w-full mx-auto px-4 py-6 sm:py-10">
+    <!-- Home Header -->
+    <div class="flex items-center justify-between gap-3 mb-6">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-stone-900 text-white flex items-center justify-center font-jp font-bold text-xl shadow-sm">
+          あ
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold text-stone-900">日语高频词速记</h1>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-800">
+              Top 1–500
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-500" id="home-day-subtitle">第 1 天 · 按自己的节奏每天学一点</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-backup-open" type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition">
+          备份 / 恢复
+        </button>
+        <button id="btn-home-reset" type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-medium border border-stone-200 bg-white text-stone-500 hover:text-rose-600 hover:border-rose-200 transition">
+          重置进度
+        </button>
+      </div>
+    </div>
+
+    <!-- Overall Progress Summary Card -->
+    <div class="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-[0_6px_24px_-10px_rgba(0,0,0,0.06)] mb-6">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-3">
+        <div>
+          <div class="text-xs font-medium text-stone-400">总掌握进度</div>
+          <div class="text-2xl sm:text-3xl font-bold text-stone-900 mt-0.5 tabular-nums">
+            <span id="home-total-mastered" class="text-emerald-700">0</span>
+            <span class="text-base font-normal text-stone-400">/ 500 词</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-4 text-xs sm:text-sm">
+          <div class="text-right">
+            <div class="text-stone-400 text-xs">今日已过</div>
+            <div class="font-bold text-stone-800 tabular-nums"><span id="home-today-mastered">0</span> 词</div>
+          </div>
+          <div class="w-px h-7 bg-stone-200"></div>
+          <div class="text-right">
+            <div class="text-stone-400 text-xs">待复习旧词</div>
+            <div class="font-bold text-rose-600 tabular-nums"><span id="home-missed-count">0</span> 词</div>
+          </div>
+        </div>
+      </div>
+      <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+        <div id="home-progress-fill" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- 4 Main Action Entry Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+      <!-- 1. 开始今天新词汇记忆 -->
+      <button id="btn-go-new" type="button"
+        class="group text-left bg-white hover:bg-emerald-50/40 border border-stone-200/90 hover:border-emerald-300 rounded-3xl p-5 sm:p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between min-h-[144px]">
+        <div class="flex items-center justify-between w-full">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+          </div>
+          <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full" id="badge-new-next">
+            从 #1 开始
+          </span>
+        </div>
+        <div class="mt-4">
+          <div class="font-bold text-base sm:text-lg text-stone-900 group-hover:text-emerald-800 transition flex items-center justify-between">
+            <span>开始今天新词汇记忆</span>
+            <span class="text-stone-300 group-hover:text-emerald-600 group-hover:translate-x-0.5 transition">→</span>
+          </div>
+          <p class="text-xs text-stone-500 mt-1">左滑会了、右滑不会再推，学多少由你决定</p>
+        </div>
+      </button>
+
+      <!-- 2. 复习之前的旧词 -->
+      <button id="btn-go-review" type="button"
+        class="group text-left bg-white hover:bg-amber-50/40 border border-stone-200/90 hover:border-amber-300 rounded-3xl p-5 sm:p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between min-h-[144px]">
+        <div class="flex items-center justify-between w-full">
+          <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+          </div>
+          <span class="text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full" id="badge-review-count">
+            暂无旧词
+          </span>
+        </div>
+        <div class="mt-4">
+          <div class="font-bold text-base sm:text-lg text-stone-900 group-hover:text-amber-800 transition flex items-center justify-between">
+            <span>复习之前的旧词</span>
+            <span class="text-stone-300 group-hover:text-amber-600 group-hover:translate-x-0.5 transition">→</span>
+          </div>
+          <p class="text-xs text-stone-500 mt-1" id="desc-review">优先推送最不熟练的前 30% 生疏词</p>
+        </div>
+      </button>
+
+      <!-- 3. 每日记录 -->
+      <button id="btn-go-records" type="button"
+        class="group text-left bg-white hover:bg-rose-50/30 border border-stone-200/90 hover:border-rose-300 rounded-3xl p-5 sm:p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between min-h-[144px]">
+        <div class="flex items-center justify-between w-full">
+          <div class="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+          </div>
+          <span class="text-xs font-semibold text-stone-600 bg-stone-100 px-2.5 py-1 rounded-full" id="badge-records-count">
+            今日 0 词
+          </span>
+        </div>
+        <div class="mt-4">
+          <div class="font-bold text-base sm:text-lg text-stone-900 group-hover:text-rose-800 transition flex items-center justify-between">
+            <span>每日记录</span>
+            <span class="text-stone-300 group-hover:text-rose-600 group-hover:translate-x-0.5 transition">→</span>
+          </div>
+          <p class="text-xs text-stone-500 mt-1">查看每日复盘清单与累计难词榜（按不会程度排序）</p>
+        </div>
+      </button>
+
+      <!-- 4. 词汇总览 -->
+      <button id="btn-go-all" type="button"
+        class="group text-left bg-white hover:bg-sky-50/40 border border-stone-200/90 hover:border-sky-300 rounded-3xl p-5 sm:p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between min-h-[144px]">
+        <div class="flex items-center justify-between w-full">
+          <div class="w-10 h-10 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+            </svg>
+          </div>
+          <span class="text-xs font-semibold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-full">
+            500 词全表
+          </span>
+        </div>
+        <div class="mt-4">
+          <div class="font-bold text-base sm:text-lg text-stone-900 group-hover:text-sky-800 transition flex items-center justify-between">
+            <span>词汇总览</span>
+            <span class="text-stone-300 group-hover:text-sky-600 group-hover:translate-x-0.5 transition">→</span>
+          </div>
+          <p class="text-xs text-stone-500 mt-1">一眼浏览全部 500 词、搜词查例句或点选抽背</p>
+        </div>
+      </button>
+    </div>
+
+    <!-- Backup / Restore Modal -->
+    <div id="backup-modal" class="hidden fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-stone-200">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-base text-stone-900">学习记录备份与恢复</h3>
+          <button id="btn-backup-close" type="button" class="text-stone-400 hover:text-stone-700 text-sm px-2 py-1">关闭</button>
+        </div>
+        <p id="storage-status-hint" class="text-xs text-stone-500 mt-1.5"></p>
+
+        <div class="mt-4 space-y-3">
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-copy-backup" type="button"
+              class="flex-1 px-3 py-2 rounded-xl text-xs font-semibold bg-stone-900 text-white hover:bg-stone-800 transition">
+              复制进度码
+            </button>
+            <button id="btn-download-backup" type="button"
+              class="flex-1 px-3 py-2 rounded-xl text-xs font-semibold border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition">
+              下载备份文件
+            </button>
+          </div>
+          <div id="backup-toast" class="hidden text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2"></div>
+
+          <div class="pt-3 border-t border-stone-100">
+            <label class="block text-xs font-semibold text-stone-700 mb-1.5">粘贴进度码恢复（或选择备份文件）</label>
+            <textarea id="backup-input" rows="3" placeholder="在这里粘贴之前复制的进度码..."
+              class="w-full rounded-xl border border-stone-200 p-2.5 text-xs font-mono focus:outline-none focus:border-stone-400"></textarea>
+            <div class="mt-2 flex items-center justify-between gap-2">
+              <label class="px-3 py-1.5 rounded-xl text-xs font-medium border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 cursor-pointer">
+                选文件恢复
+                <input id="backup-file-input" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+              <button id="btn-import-backup" type="button"
+                class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+                恢复进度
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-page confirm modal for Reset -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl border border-stone-200">
+        <h3 class="font-bold text-base text-stone-900">确认清空所有学习记录？</h3>
+        <p class="text-xs sm:text-sm text-stone-500 mt-2">清空后，500 个词的掌握状态、每日记录和不会次数都会归零。</p>
+        <div class="mt-5 flex items-center justify-end gap-2">
+          <button id="btn-reset-cancel" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">取消</button>
+          <button id="btn-reset-confirm" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700">确认清空</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 第二界面 A：背词卡片页 (Study View) ================= -->
+  <div id="view-study" class="hidden flex-1 flex flex-col">
+    <header class="sticky top-0 z-30 bg-[#F7F5F0]/90 backdrop-blur-md border-b border-stone-200/80">
+      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="btn-study-back" type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1 shrink-0">
+            <span>←</span>
+            <span>主页</span>
+          </button>
+          <div class="min-w-0">
+            <h2 id="study-mode-title" class="font-bold text-sm text-stone-900 truncate">新词汇记忆</h2>
+            <p class="text-[11px] text-stone-500 truncate" id="study-mode-sub">左滑会了 · 右滑不会再推</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-blind-toggle" type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1.5">
+            <span id="blind-dot" class="w-2 h-2 rounded-full bg-stone-300"></span>
+            <span>自测遮罩</span>
+          </button>
+          <button id="btn-finish-today" type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-900 text-white hover:bg-stone-800 transition shadow-sm">
+            今天结束
+          </button>
+        </div>
+      </div>
+
+      <div class="max-w-3xl mx-auto px-4 pb-2.5">
+        <div class="flex items-center justify-between text-xs text-stone-500 mb-1.5">
+          <div class="flex items-center gap-3">
+            <span>本轮已过 <strong id="stat-session-done" class="text-emerald-700">0</strong></span>
+            <span>队列剩余 <strong id="stat-session-left" class="text-stone-800">0</strong></span>
+          </div>
+          <div>
+            <span>今日不会 <strong id="stat-today-misses" class="text-rose-600">0</strong> 次</span>
+          </div>
+        </div>
+        <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+          <div id="study-progress-fill" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 sm:py-7 flex flex-col items-center">
+      <div class="card-stage relative w-full max-w-md h-[445px] sm:h-[465px] flex items-center justify-center">
+        <div id="stack-card-2" class="absolute inset-x-4 top-3 bottom-0 bg-white/60 border border-stone-200/80 rounded-3xl shadow-sm pointer-events-none transition-transform duration-300 scale-[0.94] translate-y-3"></div>
+        <div id="stack-card-1" class="absolute inset-x-2 top-1.5 bottom-0 bg-white/85 border border-stone-200 rounded-3xl shadow-sm pointer-events-none transition-transform duration-300 scale-[0.97] translate-y-1.5"></div>
+
+        <!-- Active Card -->
+        <div id="active-card" class="flashcard relative w-full h-full bg-white border border-stone-200/90 rounded-3xl shadow-[0_14px_35px_-12px_rgba(28,25,23,0.12)] p-5 sm:p-7 flex flex-col justify-between cursor-grab active:cursor-grabbing">
+          <div id="stamp-known" class="pointer-events-none opacity-0 absolute top-5 right-5 z-20 px-3.5 py-1.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/95 text-emerald-700 font-bold text-sm tracking-wide rotate-[8deg] shadow-sm">
+            ← 会了 ✓
+          </div>
+          <div id="stamp-unknown" class="pointer-events-none opacity-0 absolute top-5 left-5 z-20 px-3.5 py-1.5 rounded-xl border-2 border-rose-500 bg-rose-50/95 text-rose-700 font-bold text-sm tracking-wide -rotate-[8deg] shadow-sm">
+            不会 · 再推 ↻
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="card-phase-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                新词学习
+              </span>
+              <span id="card-rank" class="text-xs font-semibold text-stone-400 tabular-nums">#1</span>
+              <span id="card-pos" class="px-2 py-0.5 rounded-full text-xs font-medium bg-stone-100 text-stone-700">助词</span>
+              <span id="card-miss-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">
+                不会 1 次
+              </span>
+            </div>
+            <button id="btn-speak-word" type="button"
+              class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center transition shrink-0"
+              title="朗读单词 (快捷键 Space)">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="text-center my-auto py-1">
+            <div id="card-word" class="font-jp text-4xl sm:text-5xl font-bold text-stone-900 tracking-tight leading-tight">の</div>
+            <div id="card-reading" class="mt-1.5 text-sm sm:text-base text-stone-500 font-medium tracking-wide">の · no</div>
+          </div>
+
+          <div id="card-details" class="space-y-2.5 border-t border-stone-100 pt-3.5">
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-0.5">意思</div>
+              <p id="card-meaning" class="text-sm text-stone-800 font-medium leading-snug"></p>
+            </div>
+
+            <div class="flex items-center gap-2 bg-amber-50/80 border border-amber-200/60 rounded-xl px-3 py-2">
+              <span class="text-[11px] font-semibold text-amber-800 shrink-0">固定搭配</span>
+              <span id="card-collocation" class="font-jp text-xs sm:text-[13px] font-medium text-amber-950 truncate"></span>
+            </div>
+
+            <div class="bg-stone-50/90 border border-stone-100 rounded-2xl p-3 relative">
+              <div class="flex items-center justify-between gap-2 mb-0.5">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">生活例句</span>
+                <button id="btn-speak-example" type="button"
+                  class="text-stone-400 hover:text-stone-700 transition p-0.5"
+                  title="朗读例句">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/>
+                  </svg>
+                </button>
+              </div>
+              <p id="card-example" class="font-jp text-sm text-stone-900 font-medium leading-relaxed"></p>
+              <p id="card-example-zh" class="text-xs text-stone-500 mt-0.5 leading-snug"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Study Complete Card -->
+        <div id="complete-card" class="hidden relative w-full h-full bg-white border border-emerald-200 rounded-3xl shadow-[0_14px_35px_-12px_rgba(16,185,129,0.16)] p-7 flex flex-col items-center justify-center text-center">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <h2 id="complete-title" class="text-xl font-bold text-stone-900">本轮已完成！</h2>
+          <p id="complete-summary-text" class="text-sm text-stone-500 mt-2 max-w-xs leading-relaxed"></p>
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+            <button id="btn-complete-to-records" type="button"
+              class="px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-sm font-semibold shadow-sm transition">
+              查看每日记录清单
+            </button>
+            <button id="btn-complete-to-home" type="button"
+              class="px-4 py-2.5 rounded-xl bg-white border border-stone-200 hover:bg-stone-50 text-stone-700 text-sm font-semibold transition">
+              返回主页
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div id="action-bar" class="w-full max-w-md mt-5 flex items-center justify-between gap-3">
+        <button id="btn-known" type="button"
+          class="flex-1 py-3.5 px-4 rounded-2xl bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50 active:scale-[0.98] font-semibold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2">
+          <span>←</span>
+          <span>会了</span>
+        </button>
+        <button id="btn-undo" type="button" disabled
+          class="w-12 h-12 rounded-2xl bg-white border border-stone-200 text-stone-500 hover:bg-stone-50 disabled:opacity-40 disabled:pointer-events-none active:scale-95 transition flex items-center justify-center shrink-0"
+          title="撤销上一步 (快捷键 Z)">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l-4-4m0 0l4-4m-4 4h11a4 4 0 010 8h-1"/>
+          </svg>
+        </button>
+        <button id="btn-unknown" type="button"
+          class="flex-1 py-3.5 px-4 rounded-2xl bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 active:scale-[0.98] font-semibold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2">
+          <span>不会 · 再推</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <p class="mt-3 text-xs text-stone-400 text-center hidden sm:block">
+        提示：鼠标/触屏左右滑动，或使用键盘 ←（会了）/ →（不会）/ Space（朗读）/ Z（撤销）
+      </p>
+    </main>
+  </div>
+
+  <!-- ================= 第二界面 B：每日记录页 (Records View) ================= -->
+  <div id="view-records" class="hidden flex-1 flex flex-col">
+    <header class="sticky top-0 z-30 bg-[#F7F5F0]/90 backdrop-blur-md border-b border-stone-200/80">
+      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <button id="btn-records-back" type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1">
+            <span>←</span>
+            <span>主页</span>
+          </button>
+          <div>
+            <h2 class="font-bold text-sm sm:text-base text-stone-900">每日记录与复盘清单</h2>
+            <p class="text-[11px] text-stone-500">按不会程度从高到低排序</p>
+          </div>
+        </div>
+
+        <button id="btn-start-next-day" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-white hover:bg-amber-700 transition shadow-sm">
+          开启下一天
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="inline-flex rounded-xl bg-stone-200/70 p-1">
+          <button type="button" data-scope="today"
+            class="rec-scope-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-stone-900 shadow-sm transition">
+            今日清单 (<span id="rec-cnt-today">0</span>)
+          </button>
+          <button type="button" data-scope="cumulative"
+            class="rec-scope-btn px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition">
+            累计难词榜 (<span id="rec-cnt-cum">0</span>)
+          </button>
+          <button type="button" data-scope="history"
+            class="rec-scope-btn px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition">
+            历史每天 (<span id="rec-cnt-days">0</span>)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-filter="all"
+            class="rec-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-900 text-white transition">
+            全部 (<span id="rec-cnt-all">0</span>)
+          </button>
+          <button type="button" data-filter="missed"
+            class="rec-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-stone-200 text-stone-600 hover:bg-stone-50 transition">
+            不会过 (<span id="rec-cnt-missed">0</span>)
+          </button>
+          <button type="button" data-filter="once"
+            class="rec-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-stone-200 text-stone-600 hover:bg-stone-50 transition">
+            一次过 (<span id="rec-cnt-once">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <div id="records-list" class="space-y-2.5"></div>
+    </main>
+  </div>
+
+  <!-- ================= 第二界面 C：词汇总览页 (All 500 Words View) ================= -->
+  <div id="view-all" class="hidden flex-1 flex flex-col">
+    <header class="sticky top-0 z-30 bg-[#F7F5F0]/90 backdrop-blur-md border-b border-stone-200/80">
+      <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <button id="btn-all-back" type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 transition flex items-center gap-1">
+            <span>←</span>
+            <span>主页</span>
+          </button>
+          <div>
+            <h2 class="font-bold text-sm sm:text-base text-stone-900">词汇总览（Top 1–500）</h2>
+            <p class="text-[11px] text-stone-500">一眼浏览全部词表、搭配与生活例句</p>
+          </div>
+        </div>
+        <span class="text-xs text-stone-500 font-medium" id="all-showing-count">共 500 词</span>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5">
+      <div class="mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white border border-stone-200/80 rounded-2xl p-3 shadow-xs">
+        <input id="all500-search" type="text" placeholder="搜索单词、假名、意思或固定搭配..."
+          class="w-full sm:w-64 px-3 py-1.5 rounded-xl border border-stone-200 text-xs sm:text-sm focus:outline-none focus:border-stone-400" />
+        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <button type="button" data-range="all" class="range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-900 text-white shrink-0">全部</button>
+          <button type="button" data-range="1-100" class="range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-100 text-stone-600 hover:bg-stone-200 shrink-0">1–100</button>
+          <button type="button" data-range="101-200" class="range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-100 text-stone-600 hover:bg-stone-200 shrink-0">101–200</button>
+          <button type="button" data-range="201-300" class="range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-100 text-stone-600 hover:bg-stone-200 shrink-0">201–300</button>
+          <button type="button" data-range="301-400" class="range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-100 text-stone-600 hover:bg-stone-200 shrink-0">301–400</button>
+          <button type="button" data-range="401-500" class="range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-100 text-stone-600 hover:bg-stone-200 shrink-0">401–500</button>
+          <button type="button" data-range="unmastered" class="range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-100 text-stone-600 hover:bg-stone-200 shrink-0">未掌握</button>
+        </div>
+      </div>
+
+      <div id="all500-table-wrap" class="bg-white border border-stone-200/80 rounded-2xl overflow-hidden shadow-sm">
+        <!-- Populated dynamically -->
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const RAW_WORDS = [
+  {
+    "rank": 1,
+    "word": "の",
+    "reading": "の · no",
+    "pos": "助词",
+    "meaning": "的（表示所属、修饰关系）；（句末）表示轻微疑问或解释",
+    "collocation": "私のスマホ（我的手机）",
+    "example": "あ、それ私のスマホかも。",
+    "exampleZh": "啊，那个好像是我的手机。"
+  },
+  {
+    "rank": 2,
+    "word": "を",
+    "reading": "を · o",
+    "pos": "助词",
+    "meaning": "把、将（提示动作的直接宾语）；沿着、离开（移动的场所）",
+    "collocation": "コーヒーを買う（买咖啡）",
+    "example": "駅の前でコーヒーを買った。",
+    "exampleZh": "在车站前面买了杯咖啡。"
+  },
+  {
+    "rank": 3,
+    "word": "に",
+    "reading": "に · ni",
+    "pos": "助词",
+    "meaning": "在（时间、地点）；向、给（对象）；变成（结果）",
+    "collocation": "七時に起きる（七点起床）",
+    "example": "明日の朝、七時に家を出るよ。",
+    "exampleZh": "明天早上七点出门哦。"
+  },
+  {
+    "rank": 4,
+    "word": "は",
+    "reading": "は · wa",
+    "pos": "助词",
+    "meaning": "（提示主题）……的话；至于……",
+    "collocation": "今日は晴れ（今天晴天）",
+    "example": "今日の晩ごはんはカレーにしよう。",
+    "exampleZh": "今天的晚饭就吃咖喱吧。"
+  },
+  {
+    "rank": 5,
+    "word": "が",
+    "reading": "が · ga",
+    "pos": "助词",
+    "meaning": "（提示主语）；但是、可是（接续）",
+    "collocation": "雨が降る（下雨）",
+    "example": "外は寒いけど、部屋の中が暖かいね。",
+    "exampleZh": "外面挺冷的，不过屋里很暖和呢。"
+  },
+  {
+    "rank": 6,
+    "word": "で",
+    "reading": "で · de",
+    "pos": "助词",
+    "meaning": "在（动作发生的场所）；用、乘（工具/方式）；因为（原因）",
+    "collocation": "電車で行く（坐电车去）",
+    "example": "今日は電車じゃなくて自転車で行く。",
+    "exampleZh": "今天不坐电车，骑自行车去。"
+  },
+  {
+    "rank": 7,
+    "word": "と",
+    "reading": "と · to",
+    "pos": "助词",
+    "meaning": "和、跟（并列/同伴）；（引用）说……；一……就……",
+    "collocation": "友達と遊ぶ（和朋友玩）",
+    "example": "週末は友達と映画を見に行く予定。",
+    "exampleZh": "周末打算和朋友去看电影。"
+  },
+  {
+    "rank": 8,
+    "word": "も",
+    "reading": "も · mo",
+    "pos": "助词",
+    "meaning": "也、连……都",
+    "collocation": "私も行く（我也去）",
+    "example": "私も同じこと考えてた！",
+    "exampleZh": "我刚才也在想同一件事！"
+  },
+  {
+    "rank": 9,
+    "word": "する",
+    "reading": "する · suru",
+    "pos": "动词",
+    "meaning": "做、干；决定（〜にする）；感觉（気が〜）",
+    "collocation": "ちょっと休憩する（休息一下）",
+    "example": "ちょっと休憩してから続きをしよう。",
+    "exampleZh": "稍微休息一下再接着干吧。"
+  },
+  {
+    "rank": 10,
+    "word": "いる",
+    "reading": "いる · iru",
+    "pos": "动词",
+    "meaning": "在、有（人或动物）；正在……（〜ている）",
+    "collocation": "家にいる（在家）",
+    "example": "今、駅の改札のところにいるよ。",
+    "exampleZh": "我现在就在车站检票口这儿呢。"
+  },
+  {
+    "rank": 11,
+    "word": "な",
+    "reading": "な · na",
+    "pos": "助词",
+    "meaning": "……啊、……呢（句末感叹）；不要……（禁止）",
+    "collocation": "寝ないとな（得睡了啊）",
+    "example": "そろそろ寝ないとな、明日早いし。",
+    "exampleZh": "得赶紧睡了啊，明天还要早起呢。"
+  },
+  {
+    "rank": 12,
+    "word": "から",
+    "reading": "から · kara",
+    "pos": "助词",
+    "meaning": "从……（起点）；因为、所以（原因）",
+    "collocation": "駅から歩く（从车站走）",
+    "example": "雨降りそうだから、傘持っていきなよ。",
+    "exampleZh": "好像要下雨了，带上伞吧。"
+  },
+  {
+    "rank": 13,
+    "word": "日",
+    "reading": "ひ / にち · hi / nichi",
+    "pos": "名词",
+    "meaning": "太阳、阳光；日子、天",
+    "collocation": "日が落ちる（太阳落山）",
+    "example": "最近、日が落ちるのが早くなったね。",
+    "exampleZh": "最近天黑得越来越早了呢。"
+  },
+  {
+    "rank": 14,
+    "word": "こと",
+    "reading": "こと · koto",
+    "pos": "名词",
+    "meaning": "事情、情况；（将动词名词化）",
+    "collocation": "そんなこと（那种事）",
+    "example": "そんなこと、気にしなくていいよ。",
+    "exampleZh": "那种事不用放在心上啦。"
+  },
+  {
+    "rank": 15,
+    "word": "さ",
+    "reading": "さ · sa",
+    "pos": "助词",
+    "meaning": "……嘛、……呀（口语轻度强调或停顿）",
+    "collocation": "どうなったのさ（到底咋样了呀）",
+    "example": "それって、結局どうなったのさ？",
+    "exampleZh": "那件事后来到底怎么样了呀？"
+  },
+  {
+    "rank": 16,
+    "word": "や",
+    "reading": "や · ya",
+    "pos": "助词",
+    "meaning": "……和……等等（不完全列举）",
+    "collocation": "財布や鍵（钱包和钥匙之类）",
+    "example": "カバンの中に財布や鍵が入っている。",
+    "exampleZh": "包里装着钱包、钥匙之类的东西。"
+  },
+  {
+    "rank": 17,
+    "word": "ない",
+    "reading": "ない · nai",
+    "pos": "形容词",
+    "meaning": "没有、不存在；不是（否定）",
+    "collocation": "時間がない（没时间）",
+    "example": "冷蔵庫に牛乳がもうないや。",
+    "exampleZh": "冰箱里已经没有牛奶了呀。"
+  },
+  {
+    "rank": 18,
+    "word": "人",
+    "reading": "ひと · hito",
+    "pos": "名词",
+    "meaning": "人、人类；别人",
+    "collocation": "優しい人（温柔的人）",
+    "example": "あの人、すごく話しやすくて優しいね。",
+    "exampleZh": "那个人很好说话，人真温柔呢。"
+  },
+  {
+    "rank": 19,
+    "word": "など",
+    "reading": "など · nado",
+    "pos": "副助词",
+    "meaning": "……等、……之类的",
+    "collocation": "読書や料理など（看书、做饭等等）",
+    "example": "休みの日は読書や料理などをしている。",
+    "exampleZh": "休息日我一般看看书、做做饭什么的。"
+  },
+  {
+    "rank": 20,
+    "word": "年",
+    "reading": "とし / ねん · toshi / nen",
+    "pos": "名词",
+    "meaning": "年、年份；年龄、年纪",
+    "collocation": "今年で三年（今年是第三年）",
+    "example": "今年は去年よりずっと忙しかったな。",
+    "exampleZh": "今年比去年忙多了啊。"
+  },
+  {
+    "rank": 21,
+    "word": "ある",
+    "reading": "ある · aru",
+    "pos": "动词",
+    "meaning": "有、存在（无生命事物）；发生、举行",
+    "collocation": "机の上にある（在桌子上）",
+    "example": "机の上にメモが置いてあるよ。",
+    "exampleZh": "桌子上放着一张便条哦。"
+  },
+  {
+    "rank": 22,
+    "word": "市",
+    "reading": "し / いち · shi / ichi",
+    "pos": "名词",
+    "meaning": "市、城市；集市、市场",
+    "collocation": "市役所へ行く（去市政府）",
+    "example": "来週、市役所で手続きを済ませるつもり。",
+    "exampleZh": "下周打算去市政府把手续办完。"
+  },
+  {
+    "rank": 23,
+    "word": "者",
+    "reading": "もの · mono",
+    "pos": "名词",
+    "meaning": "人、……者（较书面或指特定身份的人）",
+    "collocation": "先ほどお電話した者（刚才打电话的那位）",
+    "example": "先ほどお電話した者ですが。",
+    "exampleZh": "我就是刚才打过电话的那位。"
+  },
+  {
+    "rank": 24,
+    "word": "か",
+    "reading": "か · ka",
+    "pos": "助词",
+    "meaning": "吗、呢（疑问）；或者、是否",
+    "collocation": "あるかな？（有吗？）",
+    "example": "この近くにおいしいラーメン屋あるかな。",
+    "exampleZh": "这附近有没有好吃的拉面店呢。"
+  },
+  {
+    "rank": 25,
+    "word": "的",
+    "reading": "てき / まと · teki / mato",
+    "pos": "后缀/名词",
+    "meaning": "……的（构成形容动词，如具体的）；靶子、目标",
+    "collocation": "具体的でわかりやすい（具体又好懂）",
+    "example": "彼の説明はとても具体的でわかりやすい。",
+    "exampleZh": "他的解释非常具体，很容易懂。"
+  },
+  {
+    "rank": 26,
+    "word": "だ",
+    "reading": "だ · da",
+    "pos": "助动词",
+    "meaning": "是（简体断定）",
+    "collocation": "いい天気だ（天气真好）",
+    "example": "今日はなんだかすごくいい天気だ。",
+    "exampleZh": "今天不知怎么的天气真好啊。"
+  },
+  {
+    "rank": 27,
+    "word": "月",
+    "reading": "つき / がつ · tsuki / gatsu",
+    "pos": "名词",
+    "meaning": "月亮；月份",
+    "collocation": "月がきれい（月亮真美）",
+    "example": "今夜は月がきれいだね。",
+    "exampleZh": "今晚的月亮真美啊。"
+  },
+  {
+    "rank": 28,
+    "word": "よう",
+    "reading": "よう · yō",
+    "pos": "名词/助动词",
+    "meaning": "样子、方式；好像……（〜ようだ）；为了（〜ように）",
+    "collocation": "風邪をひかないように（为了不感冒）",
+    "example": "風邪をひかないように暖かくしてね。",
+    "exampleZh": "穿暖和点，别感冒了哦。"
+  },
+  {
+    "rank": 29,
+    "word": "まし",
+    "reading": "まし · mashi",
+    "pos": "助动词/名词",
+    "meaning": "（ます的未然/连用形）；更好、强一些",
+    "collocation": "昨日よりマシ（比昨天强点）",
+    "example": "昨日より今日のほうが少しマシになった。",
+    "exampleZh": "今天比昨天稍微好受一点了。"
+  },
+  {
+    "rank": 30,
+    "word": "まで",
+    "reading": "まで · made",
+    "pos": "助词",
+    "meaning": "到、直到……为止；甚至、连……都",
+    "collocation": "五時まで待つ（等到五点）",
+    "example": "五時までには家に戻れると思う。",
+    "exampleZh": "我想五点之前应该能回到家。"
+  },
+  {
+    "rank": 31,
+    "word": "という",
+    "reading": "という · to iu",
+    "pos": "惯用语",
+    "meaning": "叫做……的；所谓……；听说……",
+    "collocation": "〜という店（叫做……的店）",
+    "example": "この近くに「ひまわり」という喫茶店がある。",
+    "exampleZh": "这附近有家叫“向日葵”的咖啡馆。"
+  },
+  {
+    "rank": 32,
+    "word": "へ",
+    "reading": "へ · e",
+    "pos": "助词",
+    "meaning": "往、向、去（表示方向或对象）",
+    "collocation": "京都へ行く（去京都）",
+    "example": "来月、友達と京都へ旅行に行くんだ。",
+    "exampleZh": "下个月我要和朋友去京都旅游。"
+  },
+  {
+    "rank": 33,
+    "word": "中",
+    "reading": "なか / ちゅう · naka / chū",
+    "pos": "名词",
+    "meaning": "里面、内部；之中；正在……中",
+    "collocation": "会議中（开会中）",
+    "example": "今ちょうど会議中だから、後でかけ直すね。",
+    "exampleZh": "现在正好在开会，等会儿再回你电话。"
+  },
+  {
+    "rank": 34,
+    "word": "として",
+    "reading": "として · to shite",
+    "pos": "惯用语",
+    "meaning": "作为……、以……的身份",
+    "collocation": "練習として（作为练习）",
+    "example": "まずは練習として、簡単な曲から弾いてみよう。",
+    "exampleZh": "先作为练习，从简单的曲子开始弹弹看吧。"
+  },
+  {
+    "rank": 35,
+    "word": "県",
+    "reading": "けん · ken",
+    "pos": "名词",
+    "meaning": "县（日本的一级行政区，相当于省）",
+    "collocation": "隣の県（隔壁县）",
+    "example": "隣の県までドライブしに行かない？",
+    "exampleZh": "要不要开车去隔壁县兜兜风？"
+  },
+  {
+    "rank": 36,
+    "word": "会",
+    "reading": "かい · kai",
+    "pos": "名词",
+    "meaning": "聚会、会议；协会、团体",
+    "collocation": "歓迎会を開く（办欢迎会）",
+    "example": "来週の金曜日に歓迎会を開く予定です。",
+    "exampleZh": "下周五打算办一场欢迎会。"
+  },
+  {
+    "rank": 37,
+    "word": "この",
+    "reading": "この · kono",
+    "pos": "连体词",
+    "meaning": "这个……（离说话人较近）",
+    "collocation": "このカフェ（这家咖啡馆）",
+    "example": "このカフェ、雰囲気がすごく落ち着くね。",
+    "exampleZh": "这家咖啡馆氛围真让人放松呢。"
+  },
+  {
+    "rank": 38,
+    "word": "中国",
+    "reading": "ちゅうごく · chūgoku",
+    "pos": "名词",
+    "meaning": "中国；日本本州西部的中国地方",
+    "collocation": "中国へ留学する（去中国留学）",
+    "example": "来年の春、中国へ留学する友達がいる。",
+    "exampleZh": "我有个朋友明年春天要去中国留学。"
+  },
+  {
+    "rank": 39,
+    "word": "なる",
+    "reading": "なる · naru",
+    "pos": "动词",
+    "meaning": "变成、成为；到了（时间/结果）",
+    "collocation": "上手になる（变熟练）",
+    "example": "練習を続けたら、少しずつ上手になるよ。",
+    "exampleZh": "只要坚持练习，慢慢就会熟练起来的。"
+  },
+  {
+    "rank": 40,
+    "word": "ため",
+    "reading": "ため · tame",
+    "pos": "名词",
+    "meaning": "为了……；因为、由于；好处、利益",
+    "collocation": "健康のために（为了健康）",
+    "example": "健康のために、毎日歩くようにしている。",
+    "exampleZh": "为了健康，我尽量每天都走走路。"
+  },
+  {
+    "rank": 41,
+    "word": "一",
+    "reading": "いち · ichi",
+    "pos": "数词",
+    "meaning": "一、1；第一、最……",
+    "collocation": "一番人気（最受欢迎）",
+    "example": "この店で一番人気のメニューをください。",
+    "exampleZh": "请给我一份这家店最受欢迎的菜。"
+  },
+  {
+    "rank": 42,
+    "word": "その",
+    "reading": "その · sono",
+    "pos": "连体词",
+    "meaning": "那个……（离听话人较近或前文提到的）",
+    "collocation": "その本（那本书）",
+    "example": "あ、その本なら先週読み終わったよ。",
+    "exampleZh": "啊，那本书的话我上周就看完了。"
+  },
+  {
+    "rank": 43,
+    "word": "氏",
+    "reading": "し · shi",
+    "pos": "名词/后缀",
+    "meaning": "先生、女士（书面尊称）；姓氏、氏族",
+    "collocation": "田中氏（田中先生）",
+    "example": "会議には田中氏も出席するそうだ。",
+    "exampleZh": "听说田中先生也会出席这次会议。"
+  },
+  {
+    "rank": 44,
+    "word": "たい",
+    "reading": "たい · tai",
+    "pos": "助动词",
+    "meaning": "想……、希望……（接动词连用形）",
+    "collocation": "泳ぎたいな（好想游泳）",
+    "example": "夏休みは海に行って思いっきり泳ぎたいな。",
+    "exampleZh": "暑假好想去海边痛痛快快游个泳啊。"
+  },
+  {
+    "rank": 45,
+    "word": "万",
+    "reading": "まん · man",
+    "pos": "数词",
+    "meaning": "万（10,000）",
+    "collocation": "十万円（十万日元）",
+    "example": "このパソコン、十万円くらいしたんだ。",
+    "exampleZh": "这台电脑花了我大概十万日元呢。"
+  },
+  {
+    "rank": 46,
+    "word": "回",
+    "reading": "かい · kai",
+    "pos": "量词/名词",
+    "meaning": "次、回；轮",
+    "collocation": "三回見る（看三遍）",
+    "example": "同じ映画を三回も見ちゃった。",
+    "exampleZh": "同一部电影我居然看了三遍。"
+  },
+  {
+    "rank": 47,
+    "word": "時",
+    "reading": "とき · toki",
+    "pos": "名词",
+    "meaning": "时候、时间；……的时候",
+    "collocation": "困った時（遇到困难时）",
+    "example": "困った時は、いつでも声をかけてね。",
+    "exampleZh": "遇到困难的时候，随时跟我说一声哦。"
+  },
+  {
+    "rank": 48,
+    "word": "たち",
+    "reading": "たち · tachi",
+    "pos": "后缀",
+    "meaning": "……们（接在人称或动物名词后表复数）",
+    "collocation": "子どもたち（孩子们）",
+    "example": "子どもたちも夏祭りを楽しみにしてるよ。",
+    "exampleZh": "孩子们也都很期待夏日祭典呢。"
+  },
+  {
+    "rank": 49,
+    "word": "前",
+    "reading": "まえ · mae",
+    "pos": "名词",
+    "meaning": "前面、前方；以前、之前",
+    "collocation": "駅の前（车站前面）",
+    "example": "駅の前の本屋で待ち合わせしよう。",
+    "exampleZh": "咱们在车站前面的书店碰头吧。"
+  },
+  {
+    "rank": 50,
+    "word": "約",
+    "reading": "やく · yaku",
+    "pos": "副词",
+    "meaning": "大约、将近",
+    "collocation": "約三十分（大约三十分钟）",
+    "example": "家から会社まで電車で約三十分かかる。",
+    "exampleZh": "从家到公司坐电车大概要三十分钟。"
+  },
+  {
+    "rank": 51,
+    "word": "円",
+    "reading": "えん · en",
+    "pos": "名词/量词",
+    "meaning": "日元；圆形、圆",
+    "collocation": "千五百円（一千五百日元）",
+    "example": "お会計は全部で千五百円になります。",
+    "exampleZh": "结账一共是一千五百日元。"
+  },
+  {
+    "rank": 52,
+    "word": "について",
+    "reading": "について · ni tsuite",
+    "pos": "惯用语",
+    "meaning": "关于……、就……而言",
+    "collocation": "予定について相談（商量日程）",
+    "example": "次の旅行の予定について相談したいんだ。",
+    "exampleZh": "我想跟你商量一下下次旅行的安排。"
+  },
+  {
+    "rank": 53,
+    "word": "二",
+    "reading": "に · ni",
+    "pos": "数词",
+    "meaning": "二、2",
+    "collocation": "あと二日（还有两天）",
+    "example": "あと二日頑張れば、やっと連休だ！",
+    "exampleZh": "再坚持两天，终于就是小长假啦！"
+  },
+  {
+    "rank": 54,
+    "word": "町",
+    "reading": "まち · machi",
+    "pos": "名词",
+    "meaning": "城镇、街区；市中心",
+    "collocation": "静かな町（安静的小镇）",
+    "example": "この町は夜になるとすごく静かになる。",
+    "exampleZh": "这个小镇一到晚上就变得特别安静。"
+  },
+  {
+    "rank": 55,
+    "word": "十",
+    "reading": "じゅう · jū",
+    "pos": "数词",
+    "meaning": "十、10",
+    "collocation": "あと十分（还有十分钟）",
+    "example": "あと十分で電車が来るから急ごう。",
+    "exampleZh": "还有十分钟电车就来了，快走吧。"
+  },
+  {
+    "rank": 56,
+    "word": "後",
+    "reading": "あと / ご · ato / go",
+    "pos": "名词",
+    "meaning": "后面、之后；以后；其余",
+    "collocation": "仕事の後で（下班之后）",
+    "example": "仕事が終わった後で、軽く飲みに行かない？",
+    "exampleZh": "下班之后要不要去小酌一杯？"
+  },
+  {
+    "rank": 57,
+    "word": "世界",
+    "reading": "せかい · sekai",
+    "pos": "名词",
+    "meaning": "世界、全球；领域",
+    "collocation": "世界中の国（世界各地）",
+    "example": "いつか世界中のいろんな国を旅してみたい。",
+    "exampleZh": "总有一天想去世界各地不同的国家旅行看看。"
+  },
+  {
+    "rank": 58,
+    "word": "なく",
+    "reading": "なく · naku",
+    "pos": "副词/动词",
+    "meaning": "没有……地（ない的连用形）；（鳥が）鸣叫",
+    "collocation": "迷うことなく（毫不犹豫地）",
+    "example": "迷うことなく、自分の直感を信じてみよう。",
+    "exampleZh": "不要犹豫，相信自己的直觉试试看吧。"
+  },
+  {
+    "rank": 59,
+    "word": "できる",
+    "reading": "できる · dekiru",
+    "pos": "动词",
+    "meaning": "能够、会；做好、完成；出现",
+    "collocation": "やっとできた（终于做好了）",
+    "example": "やっと新しいアルバムができたよ！",
+    "exampleZh": "新专辑终于做好啦！"
+  },
+  {
+    "rank": 60,
+    "word": "性",
+    "reading": "せい · sei",
+    "pos": "名词/后缀",
+    "meaning": "性别；性质、……性（如可能性）",
+    "collocation": "可能性が高い（可能性高）",
+    "example": "明日は雨が降る可能性が高いらしい。",
+    "exampleZh": "明天好像很有可能会下雨。"
+  },
+  {
+    "rank": 61,
+    "word": "大会",
+    "reading": "たいかい · taikai",
+    "pos": "名词",
+    "meaning": "大会、大型比赛、集会",
+    "collocation": "マラソン大会（马拉松大会）",
+    "example": "来月のマラソン大会に向けて練習中なんだ。",
+    "exampleZh": "为了下个月的马拉松比赛，我现在正在练习呢。"
+  },
+  {
+    "rank": 62,
+    "word": "もの",
+    "reading": "もの · mono",
+    "pos": "名词/助词",
+    "meaning": "东西、物品；人；（句末）因为……嘛",
+    "collocation": "忘れ物（落下的东西）",
+    "example": "忘れ物がないか、もう一回確認しよう。",
+    "exampleZh": "再检查一遍有没有落下什么东西吧。"
+  },
+  {
+    "rank": 63,
+    "word": "でき",
+    "reading": "でき · deki",
+    "pos": "名词/动词",
+    "meaning": "完成度、成果；（できる的连用形）",
+    "collocation": "いい出来（做得不错）",
+    "example": "今日のケーキ、なかなかいい出来だね！",
+    "exampleZh": "今天的蛋糕做得相当不错嘛！"
+  },
+  {
+    "rank": 64,
+    "word": "区",
+    "reading": "く · ku",
+    "pos": "名词",
+    "meaning": "区（城市行政区、选区）",
+    "collocation": "渋谷区（涩谷区）",
+    "example": "東京の渋谷区に新しいお店ができたみたい。",
+    "exampleZh": "东京涩谷区好像新开了一家店。"
+  },
+  {
+    "rank": 65,
+    "word": "これ",
+    "reading": "これ · kore",
+    "pos": "代词",
+    "meaning": "这个（离说话人近的事物）",
+    "collocation": "これ食べる？（吃这个吗？）",
+    "example": "これ、さっき焼いたクッキーなんだけど食べる？",
+    "exampleZh": "这是我刚才烤的曲奇，要尝尝吗？"
+  },
+  {
+    "rank": 66,
+    "word": "あっ",
+    "reading": "あっ · a'",
+    "pos": "感叹词",
+    "meaning": "啊！哎呀！（表示突然想起或惊讶）",
+    "collocation": "あっ、忘れた！（啊，忘了！）",
+    "example": "あっ、傘を電車に忘れてきちゃった！",
+    "exampleZh": "哎呀，我把伞忘在电车上了！"
+  },
+  {
+    "rank": 67,
+    "word": "なり",
+    "reading": "なり · nari",
+    "pos": "助词/助动词",
+    "meaning": "或者……或者……；一……就……；自己的方式",
+    "collocation": "電話なりメールなり（打电话或发邮件）",
+    "example": "電話なりメールなりで、早めに連絡してね。",
+    "exampleZh": "打电话也好发邮件也好，早点联系我哦。"
+  },
+  {
+    "rank": 68,
+    "word": "問題",
+    "reading": "もんだい · mondai",
+    "pos": "名词",
+    "meaning": "问题、难题；题目",
+    "collocation": "問題ない（没问题）",
+    "example": "スケジュールはこれで特に問題ないかな？",
+    "exampleZh": "日程这么安排应该没什么问题吧？"
+  },
+  {
+    "rank": 69,
+    "word": "目",
+    "reading": "め · me",
+    "pos": "名词/后缀",
+    "meaning": "眼睛；目光；第……个（顺序，如二番目）",
+    "collocation": "目が疲れた（眼睛累了）",
+    "example": "画面を見すぎて、ちょっと目が疲れたな。",
+    "exampleZh": "看屏幕看太久，眼睛有点累了。"
+  },
+  {
+    "rank": 70,
+    "word": "地域",
+    "reading": "ちいき · chiiki",
+    "pos": "名词",
+    "meaning": "地区、区域、社区",
+    "collocation": "住みやすい地域（宜居地区）",
+    "example": "この地域は昔から住みやすいと評判だ。",
+    "exampleZh": "这一带从以前开始就以宜居出名。"
+  },
+  {
+    "rank": 71,
+    "word": "だけ",
+    "reading": "だけ · dake",
+    "pos": "副助词",
+    "meaning": "只、仅仅；尽可能（〜だけ）",
+    "collocation": "あと一つだけ（只剩最后一个）",
+    "example": "今日はあと一つだけ仕事を片付けたら帰る。",
+    "exampleZh": "今天把最后这一件事处理完就回家。"
+  },
+  {
+    "rank": 72,
+    "word": "三",
+    "reading": "さん · san",
+    "pos": "数词",
+    "meaning": "三、3",
+    "collocation": "歩いて三分（走三分钟）",
+    "example": "駅までは歩いて三分くらいだよ。",
+    "exampleZh": "走到车站大概只要三分钟哦。"
+  },
+  {
+    "rank": 73,
+    "word": "選手",
+    "reading": "せんしゅ · senshu",
+    "pos": "名词",
+    "meaning": "选手、运动员",
+    "collocation": "日本の選手（日本选手）",
+    "example": "昨日の試合、日本の選手たちがすごく頑張ってたね。",
+    "exampleZh": "昨天的比赛，日本选手们真的好拼啊。"
+  },
+  {
+    "rank": 74,
+    "word": "企業",
+    "reading": "きぎょう · kigyō",
+    "pos": "名词",
+    "meaning": "企业、公司",
+    "collocation": "大手企業（大企业）",
+    "example": "最近はリモートワークを取り入れる企業が増えた。",
+    "exampleZh": "最近采用远程办公的企业变多了。"
+  },
+  {
+    "rank": 75,
+    "word": "関係",
+    "reading": "かんけい · kankei",
+    "pos": "名词",
+    "meaning": "关系、关联；有关系",
+    "collocation": "年齢に関係なく（不分年龄）",
+    "example": "年齢に関係なく、誰でも参加できますよ。",
+    "exampleZh": "不分年龄，谁都可以参加哦。"
+  },
+  {
+    "rank": 76,
+    "word": "また",
+    "reading": "また · mata",
+    "pos": "副词",
+    "meaning": "又、再一次；而且、另外",
+    "collocation": "また今度（下次再说）",
+    "example": "すごく楽しかったから、また遊びに行こうね。",
+    "exampleZh": "玩得太开心了，下次再一起出去玩吧。"
+  },
+  {
+    "rank": 77,
+    "word": "部",
+    "reading": "ぶ · bu",
+    "pos": "名词",
+    "meaning": "部分；部门；社团（俱乐部）；份（量词）",
+    "collocation": "バスケ部（篮球社）",
+    "example": "高校時代はバスケットボール部に入っていた。",
+    "exampleZh": "高中时我参加的是篮球社。"
+  },
+  {
+    "rank": 78,
+    "word": "いく",
+    "reading": "いく · iku",
+    "pos": "动词",
+    "meaning": "去（行く）；继续下去、逐渐……（〜ていく）",
+    "collocation": "暑くなっていく（越来越热）",
+    "example": "これからもっと暑くなっていくんだろうな。",
+    "exampleZh": "接下来天气应该会越来越热了吧。"
+  },
+  {
+    "rank": 79,
+    "word": "経済",
+    "reading": "けいざい · keizai",
+    "pos": "名词",
+    "meaning": "经济、经济学",
+    "collocation": "国際経済（国际经济）",
+    "example": "大学では国際経済について学んでいます。",
+    "exampleZh": "我在大学里学的是国际经济。"
+  },
+  {
+    "rank": 80,
+    "word": "今",
+    "reading": "いま · ima",
+    "pos": "名词/副词",
+    "meaning": "现在、此刻；刚才",
+    "collocation": "今着いた（刚到）",
+    "example": "今ちょうど家に着いたところだよ。",
+    "exampleZh": "我刚刚才到家呢。"
+  },
+  {
+    "rank": 81,
+    "word": "委員",
+    "reading": "いいん · iin",
+    "pos": "名词",
+    "meaning": "委员",
+    "collocation": "実行委員（执行委员）",
+    "example": "クラスの文化祭実行委員を任された。",
+    "exampleZh": "我被大家推选为班里的文化祭执行委员。"
+  },
+  {
+    "rank": 82,
+    "word": "時間",
+    "reading": "じかん · jikan",
+    "pos": "名词",
+    "meaning": "时间、小时",
+    "collocation": "約束の時間（约定时间）",
+    "example": "約束の時間まで、まだ二十分くらいあるね。",
+    "exampleZh": "离约定时间大概还有二十分钟呢。"
+  },
+  {
+    "rank": 83,
+    "word": "新",
+    "reading": "しん · shin",
+    "pos": "前缀/名词",
+    "meaning": "新、新的（如新学期、新製品）",
+    "collocation": "新しい部署（新部门）",
+    "example": "来月から新しい部署で働くことになった。",
+    "exampleZh": "下个月起我要去新部门工作了。"
+  },
+  {
+    "rank": 84,
+    "word": "代表",
+    "reading": "だいひょう · daihyō",
+    "pos": "名词",
+    "meaning": "代表、典型",
+    "collocation": "クラスを代表して（代表班级）",
+    "example": "クラスを代表して、挨拶をすることになった。",
+    "exampleZh": "我被选为班级代表上台致辞。"
+  },
+  {
+    "rank": 85,
+    "word": "国",
+    "reading": "くに · kuni",
+    "pos": "名词",
+    "meaning": "国家；故乡、老家",
+    "collocation": "国へ帰る（回老家/回国）",
+    "example": "お正月は久しぶりに国へ帰るつもりだ。",
+    "exampleZh": "新年我打算久违地回趟老家。"
+  },
+  {
+    "rank": 86,
+    "word": "より",
+    "reading": "より · yori",
+    "pos": "助词",
+    "meaning": "比……（比较）；从……（起点，较书面）",
+    "collocation": "電車より安い（比电车便宜）",
+    "example": "電車で行くより、バスのほうが安くて楽かも。",
+    "exampleZh": "比起坐电车，坐公交说不定更便宜也更省事。"
+  },
+  {
+    "rank": 87,
+    "word": "多く",
+    "reading": "おおく · ōku",
+    "pos": "副词/名词",
+    "meaning": "很多、大多、大部分",
+    "collocation": "多くの人（很多人）",
+    "example": "週末は多くの観光客でにぎわっている。",
+    "exampleZh": "周末这里挤满了许多观光客，十分热闹。"
+  },
+  {
+    "rank": 88,
+    "word": "力",
+    "reading": "ちから · chikara",
+    "pos": "名词",
+    "meaning": "力气、力量；能力、精力",
+    "collocation": "肩の力を抜く（放松肩膀）",
+    "example": "緊張しすぎないで、肩の力を抜いてね。",
+    "exampleZh": "别太紧张，放轻松点。"
+  },
+  {
+    "rank": 89,
+    "word": "ながら",
+    "reading": "ながら · nagara",
+    "pos": "助词",
+    "meaning": "一边……一边……；虽然……但是……",
+    "collocation": "音楽を聴きながら（一边听音乐）",
+    "example": "音楽を聴きながら散歩するのが日課なんだ。",
+    "exampleZh": "一边听音乐一边散步是我每天的习惯。"
+  },
+  {
+    "rank": 90,
+    "word": "見",
+    "reading": "み / けん · mi / ken",
+    "pos": "动词/名词",
+    "meaning": "看、看见（見る的词干）；观点（見解）",
+    "collocation": "映画を見てみる（看看电影）",
+    "example": "この映画、前からずっと見てみたかったんだ。",
+    "exampleZh": "这部电影我早就一直想看了。"
+  },
+  {
+    "rank": 91,
+    "word": "自分",
+    "reading": "じぶん · jibun",
+    "pos": "名词",
+    "meaning": "自己、自身",
+    "collocation": "自分の時間（自己的时间）",
+    "example": "たまには自分の好きなことだけして過ごしたい。",
+    "exampleZh": "偶尔也想只做自己喜欢的事来度过一天啊。"
+  },
+  {
+    "rank": 92,
+    "word": "ので",
+    "reading": "ので · no de",
+    "pos": "助词",
+    "meaning": "因为……所以……（客观、礼貌地陈述原因）",
+    "collocation": "遅れるので（因为会晚到）",
+    "example": "少し遅れるので、先に食べていてください。",
+    "exampleZh": "我会晚到一点，你们先吃不用等我。"
+  },
+  {
+    "rank": 93,
+    "word": "発表",
+    "reading": "はっぴょう · happyō",
+    "pos": "名词/动词",
+    "meaning": "发表、公布、发布；演讲",
+    "collocation": "成果を発表する（发表成果）",
+    "example": "明日のゼミで研究の成果を発表します。",
+    "exampleZh": "明天要在研讨会上发表研究成果。"
+  },
+  {
+    "rank": 94,
+    "word": "参加",
+    "reading": "さんか · sanka",
+    "pos": "名词/动词",
+    "meaning": "参加、参与",
+    "collocation": "イベントに参加（参加活动）",
+    "example": "来週のイベント、よかったら一緒に参加しない？",
+    "exampleZh": "下周的活动，方便的话要不要一起参加？"
+  },
+  {
+    "rank": 95,
+    "word": "必要",
+    "reading": "ひつよう · hitsuyō",
+    "pos": "形容动词/名词",
+    "meaning": "必要、需要",
+    "collocation": "コピーが必要（需要复印件）",
+    "example": "この申請にはパスポートのコピーが必要です。",
+    "exampleZh": "办这个申请需要护照复印件。"
+  },
+  {
+    "rank": 96,
+    "word": "による",
+    "reading": "による · ni yoru",
+    "pos": "惯用语",
+    "meaning": "根据……；由于……；通过……",
+    "collocation": "天気予報によると（据天气预报）",
+    "example": "天気予報によると、明日は一日中晴れらしい。",
+    "exampleZh": "据天气预报说，明天好像一整天都是晴天。"
+  },
+  {
+    "rank": 97,
+    "word": "おり",
+    "reading": "おり · ori",
+    "pos": "名词/动词",
+    "meaning": "时候、机会；正在……（おる的连用形，自谦）",
+    "collocation": "お時間のある折に（有空的时候）",
+    "example": "お時間のある折に、ぜひお立ち寄りください。",
+    "exampleZh": "有空的时候，请一定顺道来坐坐。"
+  },
+  {
+    "rank": 98,
+    "word": "全国",
+    "reading": "ぜんこく · zenkoku",
+    "pos": "名词",
+    "meaning": "全国",
+    "collocation": "全国のお土産（全国伴手礼）",
+    "example": "このお菓子は全国のお土産屋さんで買えるよ。",
+    "exampleZh": "这种点心在全国的伴手礼店都能买到哦。"
+  },
+  {
+    "rank": 99,
+    "word": "なら",
+    "reading": "なら · nara",
+    "pos": "助词/助动词",
+    "meaning": "如果……的话；要是……",
+    "collocation": "暇なら手伝う（有空就帮忙）",
+    "example": "暇なら、ちょっと手伝ってもらえると助かる。",
+    "exampleZh": "如果你有空的话，能帮我搭把手就太好了。"
+  },
+  {
+    "rank": 100,
+    "word": "私",
+    "reading": "わたし · watashi",
+    "pos": "代词",
+    "meaning": "我",
+    "collocation": "私でよければ（如果不嫌弃我的话）",
+    "example": "私でよければ、いつでも相談に乗るよ。",
+    "exampleZh": "如果不嫌弃的话，我随时可以听你倾诉哦。"
+  },
+  {
+    "rank": 101,
+    "word": "情報",
+    "reading": "じょうほう · jōhō",
+    "pos": "名词",
+    "meaning": "信息、情报、资讯",
+    "collocation": "情報を集める（收集信息）",
+    "example": "新しい店の情報をネットで調べた。",
+    "exampleZh": "在网上查了那家新店的信息。"
+  },
+  {
+    "rank": 102,
+    "word": "それ",
+    "reading": "それ · sore",
+    "pos": "代词",
+    "meaning": "那个、那件事",
+    "collocation": "それ、いいね！（那个不错啊！）",
+    "example": "あ、それ私も欲しかったやつだ！",
+    "exampleZh": "啊，那个也是我一直想要的！"
+  },
+  {
+    "rank": 103,
+    "word": "家",
+    "reading": "いえ / うち · ie / uchi",
+    "pos": "名词",
+    "meaning": "家、房子",
+    "collocation": "家に帰る（回家）",
+    "example": "今日は早く家に帰ってゆっくりしたい。",
+    "exampleZh": "今天想早点回家好好放松一下。"
+  },
+  {
+    "rank": 104,
+    "word": "社会",
+    "reading": "しゃかい · shakai",
+    "pos": "名词",
+    "meaning": "社会",
+    "collocation": "社会に出る（步入社会）",
+    "example": "大学を卒業して、来月から社会に出る。",
+    "exampleZh": "大学毕业后，下个月就要步入社会了。"
+  },
+  {
+    "rank": 105,
+    "word": "事業",
+    "reading": "じぎょう · jigyō",
+    "pos": "名词",
+    "meaning": "事业、业务、项目",
+    "collocation": "新しい事業を始める（开展新业务）",
+    "example": "来年から海外向けの事業に力を入れるらしい。",
+    "exampleZh": "听说从明年起要重点发展海外业务。"
+  },
+  {
+    "rank": 106,
+    "word": "たり",
+    "reading": "たり · tari",
+    "pos": "助词",
+    "meaning": "一会儿……一会儿……；又……又……",
+    "collocation": "〜たり〜たりする（做……又做……）",
+    "example": "休日は映画を見たり、掃除したりしている。",
+    "exampleZh": "休息日我就看看电影、打扫打扫卫生。"
+  },
+  {
+    "rank": 107,
+    "word": "以上",
+    "reading": "いじょう · ijō",
+    "pos": "名词",
+    "meaning": "以上、超过；既然……就……",
+    "collocation": "思っていた以上（比预想的还要……）",
+    "example": "このラーメン、思っていた以上においしい！",
+    "exampleZh": "这碗拉面比我想象的还要好吃！"
+  },
+  {
+    "rank": 108,
+    "word": "月日",
+    "reading": "つきひ · tsukihi",
+    "pos": "名词",
+    "meaning": "岁月、时光",
+    "collocation": "月日が経つ（时光流逝）",
+    "example": "卒業してから、もう十年も月日が経ったんだね。",
+    "exampleZh": "毕业之后，一转眼都已经过去十年了啊。"
+  },
+  {
+    "rank": 109,
+    "word": "思い",
+    "reading": "おもい · omoi",
+    "pos": "名词",
+    "meaning": "想法、心情、思念",
+    "collocation": "思いがけない（意想不到的）",
+    "example": "こんなところで会えるなんて、思いがけなかった。",
+    "exampleZh": "真没想到能在这里遇到你。"
+  },
+  {
+    "rank": 110,
+    "word": "店",
+    "reading": "みせ · mise",
+    "pos": "名词",
+    "meaning": "店、店铺",
+    "collocation": "店を出す（开店）",
+    "example": "駅前に新しくパン屋さんの店ができたよ。",
+    "exampleZh": "车站前面新开了一家面包店哦。"
+  },
+  {
+    "rank": 111,
+    "word": "年月",
+    "reading": "としつき · toshitsuki",
+    "pos": "名词",
+    "meaning": "年月、岁月",
+    "collocation": "長い年月をかける（花费漫长岁月）",
+    "example": "長い年月をかけて、やっと夢が叶った。",
+    "exampleZh": "花费了漫长的岁月，梦想终于实现了。"
+  },
+  {
+    "rank": 112,
+    "word": "戦",
+    "reading": "せん · sen",
+    "pos": "名词",
+    "meaning": "比赛、战役、战斗",
+    "collocation": "決勝戦（决赛）",
+    "example": "明日の決勝戦、絶対に勝ちたいね。",
+    "exampleZh": "明天的决赛，真想无论如何都要赢下来啊。"
+  },
+  {
+    "rank": 113,
+    "word": "長",
+    "reading": "ちょう · chō",
+    "pos": "名词",
+    "meaning": "长官、负责人、首领",
+    "collocation": "部長に相談する（找部长商量）",
+    "example": "詳しいことは、チームのリーダーに聞いてみよう。",
+    "exampleZh": "具体情况去问问团队负责人吧。"
+  },
+  {
+    "rank": 114,
+    "word": "政府",
+    "reading": "せいふ · seifu",
+    "pos": "名词",
+    "meaning": "政府",
+    "collocation": "政府の方針（政府方针）",
+    "example": "政府から新しい支援策が発表された。",
+    "exampleZh": "政府公布了新的扶持政策。"
+  },
+  {
+    "rank": 115,
+    "word": "億",
+    "reading": "おく · oku",
+    "pos": "数词",
+    "meaning": "亿",
+    "collocation": "一億円（一亿日元）",
+    "example": "宝くじで一億円当たったら何買う？",
+    "exampleZh": "要是彩票中了一亿日元你打算买啥？"
+  },
+  {
+    "rank": 116,
+    "word": "上",
+    "reading": "うえ · ue",
+    "pos": "名词",
+    "meaning": "上面；……之上；而且",
+    "collocation": "相談の上で（商量之后）",
+    "example": "テーブルの上に鍵を置いておいたよ。",
+    "exampleZh": "我把钥匙放在桌子上了哦。"
+  },
+  {
+    "rank": 117,
+    "word": "向け",
+    "reading": "むけ · muke",
+    "pos": "后缀",
+    "meaning": "面向……的、针对……的",
+    "collocation": "初心者向け（面向初学者）",
+    "example": "これは初心者向けのわかりやすい本だよ。",
+    "exampleZh": "这是一本面向初学者的通俗易懂的书。"
+  },
+  {
+    "rank": 118,
+    "word": "話す",
+    "reading": "はなす · hanasu",
+    "pos": "动词",
+    "meaning": "说话、聊天、讲述",
+    "collocation": "ゆっくり話す（慢慢说）",
+    "example": "久しぶりに友達と夜遅くまで話した。",
+    "exampleZh": "久违地和朋友聊到了深夜。"
+  },
+  {
+    "rank": 119,
+    "word": "今回",
+    "reading": "こんかい · konkai",
+    "pos": "名词",
+    "meaning": "这次、本次",
+    "collocation": "今回の件（这次的事情）",
+    "example": "今回の旅行はすごくいい思い出になった。",
+    "exampleZh": "这次旅行成了非常美好的回忆。"
+  },
+  {
+    "rank": 120,
+    "word": "女性",
+    "reading": "じょせい · josei",
+    "pos": "名词",
+    "meaning": "女性",
+    "collocation": "働く女性（职业女性）",
+    "example": "最近は一人で旅行する女性も増えている。",
+    "exampleZh": "最近独自旅行的女性也越来越多了。"
+  },
+  {
+    "rank": 121,
+    "word": "可能",
+    "reading": "かのう · kanō",
+    "pos": "形容动词",
+    "meaning": "可能、可行",
+    "collocation": "可能な限り（尽可能）",
+    "example": "可能な限り、早めに返事をもらえると助かる。",
+    "exampleZh": "如果可以的话，希望能尽快给我回复。"
+  },
+  {
+    "rank": 122,
+    "word": "新聞",
+    "reading": "しんぶん · shinbun",
+    "pos": "名词",
+    "meaning": "报纸",
+    "collocation": "新聞を読む（看报纸）",
+    "example": "毎朝コーヒーを飲みながら新聞を読むのが日課だ。",
+    "exampleZh": "每天早上边喝咖啡边看报纸是我的习惯。"
+  },
+  {
+    "rank": 123,
+    "word": "観光",
+    "reading": "かんこう · kankō",
+    "pos": "名词",
+    "meaning": "观光、旅游",
+    "collocation": "観光スポット（观光景点）",
+    "example": "京都は春になると観光客でいっぱいになる。",
+    "exampleZh": "京都一到春天就挤满了游客。"
+  },
+  {
+    "rank": 124,
+    "word": "活動",
+    "reading": "かつどう · katsudō",
+    "pos": "名词",
+    "meaning": "活动",
+    "collocation": "ボランティア活動（志愿者活动）",
+    "example": "週末は地域のボランティア活動に参加している。",
+    "exampleZh": "周末我在参加社区的志愿者活动。"
+  },
+  {
+    "rank": 125,
+    "word": "位",
+    "reading": "い / くらい · i / kurai",
+    "pos": "名词/助词",
+    "meaning": "第……名；大约、左右",
+    "collocation": "一位を取る（拿第一名）",
+    "example": "彼のチームが大会で一位を取ったんだって。",
+    "exampleZh": "听说他的队伍在比赛里拿了第一名。"
+  },
+  {
+    "rank": 126,
+    "word": "選",
+    "reading": "せん · sen",
+    "pos": "名词",
+    "meaning": "挑选、精选、入选",
+    "collocation": "ベストテン選（十佳精选）",
+    "example": "編集部が選んだおすすめの本が並んでいる。",
+    "exampleZh": "架子上摆着编辑部精选的推荐书籍。"
+  },
+  {
+    "rank": 127,
+    "word": "点",
+    "reading": "てん · ten",
+    "pos": "名词",
+    "meaning": "点、分数、方面",
+    "collocation": "いい点・悪い点（优缺点）",
+    "example": "その点については、もうちょっと考えさせて。",
+    "exampleZh": "关于那一点，让我再稍微考虑一下。"
+  },
+  {
+    "rank": 128,
+    "word": "考え",
+    "reading": "かんがえ · kangae",
+    "pos": "名词",
+    "meaning": "想法、念头、主意",
+    "collocation": "考えが浮かぶ（想到主意）",
+    "example": "いい考えが浮かんだから、ちょっと聞いて！",
+    "exampleZh": "我想到了一个好主意，快听我说！"
+  },
+  {
+    "rank": 129,
+    "word": "そう",
+    "reading": "そう · sō",
+    "pos": "副词",
+    "meaning": "那样、是啊、听说",
+    "collocation": "そういえば（说起来）",
+    "example": "そういえば、来週の飲み会ってどこだっけ？",
+    "exampleZh": "说起来，下周的聚餐定在哪里来着？"
+  },
+  {
+    "rank": 130,
+    "word": "分",
+    "reading": "ふん / ぶん · fun / bun",
+    "pos": "名词/量词",
+    "meaning": "分钟；份、份额",
+    "collocation": "自分の分（自己的那份）",
+    "example": "お待たせ、あと五分くらいで着くよ。",
+    "exampleZh": "久等了，大概还有五分钟就到。"
+  },
+  {
+    "rank": 131,
+    "word": "元",
+    "reading": "もと · moto",
+    "pos": "名词",
+    "meaning": "原本、过去；根源",
+    "collocation": "元に戻る（恢复原样）",
+    "example": "あの子、実は元同じクラスだったんだよ。",
+    "exampleZh": "那个孩子其实以前是我同班同学呢。"
+  },
+  {
+    "rank": 132,
+    "word": "でも",
+    "reading": "でも · demo",
+    "pos": "助词/接续",
+    "meaning": "但是；哪怕；……之类的",
+    "collocation": "お茶でも飲む？（喝杯茶啥的吗？）",
+    "example": "ちょっと疲れたし、カフェでお茶でもしようか。",
+    "exampleZh": "有点累了，去咖啡馆喝杯东西歇歇吧？"
+  },
+  {
+    "rank": 133,
+    "word": "チーム",
+    "reading": "チーム · chīmu",
+    "pos": "名词",
+    "meaning": "团队、队伍",
+    "collocation": "チームを組む（组队）",
+    "example": "みんなでチームを組んでゲームしよう。",
+    "exampleZh": "大家一起组个队玩游戏吧。"
+  },
+  {
+    "rank": 134,
+    "word": "何",
+    "reading": "なに / なん · nani / nan",
+    "pos": "代词",
+    "meaning": "什么",
+    "collocation": "何か食べる？（吃点什么吗？）",
+    "example": "今日のお昼、何か食べたいものある？",
+    "exampleZh": "今天午饭你有什么想吃的吗？"
+  },
+  {
+    "rank": 135,
+    "word": "現在",
+    "reading": "げんざい · genzai",
+    "pos": "名词/副词",
+    "meaning": "现在、目前",
+    "collocation": "現在のところ（截至目前）",
+    "example": "現在のところ、スケジュールに変更はありません。",
+    "exampleZh": "截至目前，日程没有任何变动。"
+  },
+  {
+    "rank": 136,
+    "word": "米国",
+    "reading": "べいこく · beikoku",
+    "pos": "名词",
+    "meaning": "美国",
+    "collocation": "米国市場（美国市场）",
+    "example": "来月から米国の支社へ出張することになった。",
+    "exampleZh": "下个月起我要去美国分公司出差了。"
+  },
+  {
+    "rank": 137,
+    "word": "国際",
+    "reading": "こくさい · kokusai",
+    "pos": "名词",
+    "meaning": "国际",
+    "collocation": "国際交流（国际交流）",
+    "example": "空港の国際線ロビーはいつも活気があるね。",
+    "exampleZh": "机场的国际线大厅总是很有活力呢。"
+  },
+  {
+    "rank": 138,
+    "word": "方",
+    "reading": "ほう / かた · hō / kata",
+    "pos": "名词",
+    "meaning": "方向；……的一方；位（敬称）",
+    "collocation": "〜たほうがいい（最好……）",
+    "example": "外は寒いから、コートを着ていったほうがいいよ。",
+    "exampleZh": "外面冷，最好穿件外套再出门哦。"
+  },
+  {
+    "rank": 139,
+    "word": "写真",
+    "reading": "しゃしん · shashin",
+    "pos": "名词",
+    "meaning": "照片",
+    "collocation": "写真を撮る（拍照）",
+    "example": "記念にみんなで一緒に写真を撮ろうよ！",
+    "exampleZh": "大家一起合张影留作纪念吧！"
+  },
+  {
+    "rank": 140,
+    "word": "選挙",
+    "reading": "せんきょ · senkyo",
+    "pos": "名词",
+    "meaning": "选举",
+    "collocation": "選挙に行く（去投票）",
+    "example": "今度の日曜日は市の選挙があるね。",
+    "exampleZh": "这周日有市里的选举呢。"
+  },
+  {
+    "rank": 141,
+    "word": "高",
+    "reading": "たか / こう · taka / kō",
+    "pos": "名词/前缀",
+    "meaning": "高度、数额；高……",
+    "collocation": "売上高（销售额）",
+    "example": "今年の夏は気温が高くて大変だったね。",
+    "exampleZh": "今年夏天温度太高，真是够呛。"
+  },
+  {
+    "rank": 142,
+    "word": "開催",
+    "reading": "かいさい · kaisai",
+    "pos": "名词",
+    "meaning": "举办、召开（活动、比赛）",
+    "collocation": "イベントを開催する（举办活动）",
+    "example": "来月、駅前で音楽フェスが開催されるんだって。",
+    "exampleZh": "听说下个月车站前要举办音乐节呢。"
+  },
+  {
+    "rank": 143,
+    "word": "調査",
+    "reading": "ちょうさ · chōsa",
+    "pos": "名词",
+    "meaning": "调查、调研",
+    "collocation": "アンケート調査（问卷调查）",
+    "example": "事前にお客さんの好みを調査しておこう。",
+    "exampleZh": "提前调研一下客人的喜好吧。"
+  },
+  {
+    "rank": 144,
+    "word": "支援",
+    "reading": "しえん · shien",
+    "pos": "名词",
+    "meaning": "支援、援助、支持",
+    "collocation": "支援を受ける（得到支援）",
+    "example": "被災地への支援の輪が広がっている。",
+    "exampleZh": "对灾区的支援力量正在不断扩大。"
+  },
+  {
+    "rank": 145,
+    "word": "間",
+    "reading": "あいだ / ま · aida / ma",
+    "pos": "名词",
+    "meaning": "期间；之间；空隙",
+    "collocation": "この間（前几天）",
+    "example": "この間話してた本、さっそく買ってみたよ。",
+    "exampleZh": "前几天聊到的那本书，我马上去买来看了。"
+  },
+  {
+    "rank": 146,
+    "word": "今年",
+    "reading": "ことし · kotoshi",
+    "pos": "名词",
+    "meaning": "今年",
+    "collocation": "今年の夏（今年夏天）",
+    "example": "今年の秋こそ、紅葉を見に行きたいな。",
+    "exampleZh": "今年秋天一定要去看红叶啊。"
+  },
+  {
+    "rank": 147,
+    "word": "本",
+    "reading": "ほん · hon",
+    "pos": "名词/量词",
+    "meaning": "书；根/条/瓶（细长物品量词）",
+    "collocation": "本を借りる（借书）",
+    "example": "駅前の図書館で面白そうな本を三冊借りた。",
+    "exampleZh": "在车站前的图书馆借了三本看着挺有意思的书。"
+  },
+  {
+    "rank": 148,
+    "word": "試合",
+    "reading": "しあい · shiai",
+    "pos": "名词",
+    "meaning": "比赛",
+    "collocation": "試合に出る（上场比赛）",
+    "example": "週末の試合に向けて、毎日練習してるんだ。",
+    "exampleZh": "为了周末的比赛，我每天都在练习呢。"
+  },
+  {
+    "rank": 149,
+    "word": "利用",
+    "reading": "りよう · riyō",
+    "pos": "名词",
+    "meaning": "利用、使用",
+    "collocation": "サービスを利用する（使用服务）",
+    "example": "このクーポン、ネット注文でも利用できるよ。",
+    "exampleZh": "这张优惠券网上下单也能用哦。"
+  },
+  {
+    "rank": 150,
+    "word": "いい",
+    "reading": "いい · ii",
+    "pos": "形容词",
+    "meaning": "好、不错、可以",
+    "collocation": "それでいいよ（那样就行）",
+    "example": "天気もいいし、ちょっと散歩でもしない？",
+    "exampleZh": "天气这么好，要不要去散个步？"
+  },
+  {
+    "rank": 151,
+    "word": "時代",
+    "reading": "じだい · jidai",
+    "pos": "名词",
+    "meaning": "时代、时期",
+    "collocation": "学生時代（学生时代）",
+    "example": "学生時代の友達とは今でもよく連絡を取るよ。",
+    "exampleZh": "我和学生时代的朋友现在也经常联系。"
+  },
+  {
+    "rank": 152,
+    "word": "販売",
+    "reading": "はんばい · hanbai",
+    "pos": "名词",
+    "meaning": "销售、贩卖",
+    "collocation": "限定販売（限量发售）",
+    "example": "このスイーツは午前中だけの限定販売なんだ。",
+    "exampleZh": "这款甜点只有上午才限量发售哦。"
+  },
+  {
+    "rank": 153,
+    "word": "だろ",
+    "reading": "だろ · daro",
+    "pos": "助动词",
+    "meaning": "……吧（だろう的口语简略）",
+    "collocation": "そうだろ？（是吧？）",
+    "example": "ほら、言ったとおりだろ？大丈夫だって！",
+    "exampleZh": "你看，跟我说的一样吧？肯定没问题的！"
+  },
+  {
+    "rank": 154,
+    "word": "所",
+    "reading": "ところ · tokoro",
+    "pos": "名词",
+    "meaning": "地方、场所；正在……的时候",
+    "collocation": "いい所（好地方）",
+    "example": "今ちょうど出かけようとしていた所なんだ。",
+    "exampleZh": "我现在正准备出门呢。"
+  },
+  {
+    "rank": 155,
+    "word": "金",
+    "reading": "かね / きん · kane / kin",
+    "pos": "名词",
+    "meaning": "钱、金钱；金子、金牌",
+    "collocation": "お金がかかる（花钱）",
+    "example": "趣味にお金がかかりすぎて困っちゃうよ。",
+    "exampleZh": "兴趣爱好太烧钱了，真让人头疼。"
+  },
+  {
+    "rank": 156,
+    "word": "度",
+    "reading": "ど / たび · do / tabi",
+    "pos": "名词/量词",
+    "meaning": "次、回；度数；每次",
+    "collocation": "もう一度（再一次）",
+    "example": "すみません、もう一度言ってもらえますか？",
+    "exampleZh": "不好意思，能请您再说一遍吗？"
+  },
+  {
+    "rank": 157,
+    "word": "地",
+    "reading": "ち · chi",
+    "pos": "名词",
+    "meaning": "地面、土地、地方",
+    "collocation": "観光地（旅游胜地）",
+    "example": "この辺りは温泉地としてすごく有名なんだ。",
+    "exampleZh": "这一带作为温泉胜地非常有名。"
+  },
+  {
+    "rank": 158,
+    "word": "研究",
+    "reading": "けんきゅう · kenkyū",
+    "pos": "名词",
+    "meaning": "研究",
+    "collocation": "研究を進める（推进研究）",
+    "example": "姉は大学で心理学の研究をしている。",
+    "exampleZh": "我姐姐在大学里做心理学研究。"
+  },
+  {
+    "rank": 159,
+    "word": "監督",
+    "reading": "かんとく · kantoku",
+    "pos": "名词",
+    "meaning": "导演；教练；监督",
+    "collocation": "映画監督（电影导演）",
+    "example": "あの監督の新作、来月公開らしいよ。",
+    "exampleZh": "那位导演的新片好像下个月上映哦。"
+  },
+  {
+    "rank": 160,
+    "word": "ね",
+    "reading": "ね · ne",
+    "pos": "助词",
+    "meaning": "……呢、……吧（征求认同）",
+    "collocation": "そうだね（是啊）",
+    "example": "今日の夕焼け、すごくきれいだね。",
+    "exampleZh": "今天的晚霞真美啊。"
+  },
+  {
+    "rank": 161,
+    "word": "施設",
+    "reading": "しせつ · shisetsu",
+    "pos": "名词",
+    "meaning": "设施、机构",
+    "collocation": "商業施設（商业综合体）",
+    "example": "駅直結の商業施設が来週オープンするよ。",
+    "exampleZh": "直通车站的商业中心下周就要开业了。"
+  },
+  {
+    "rank": 162,
+    "word": "高校",
+    "reading": "こうこう · kōkō",
+    "pos": "名词",
+    "meaning": "高中",
+    "collocation": "高校に通う（上高中）",
+    "example": "弟は来年から自転車で高校に通う予定だ。",
+    "exampleZh": "弟弟明年起打算骑车去上高中。"
+  },
+  {
+    "rank": 163,
+    "word": "くれる",
+    "reading": "くれる · kureru",
+    "pos": "动词",
+    "meaning": "给我（别人为自己做某事）",
+    "collocation": "教えてくれる（教我）",
+    "example": "道に迷ってたら、親切な人が教えてくれた。",
+    "exampleZh": "迷路的时候，有好心人给我指了路。"
+  },
+  {
+    "rank": 164,
+    "word": "五",
+    "reading": "ご · go",
+    "pos": "数词",
+    "meaning": "五、5",
+    "collocation": "五分間（五分钟）",
+    "example": "あと五分だけ寝かせて…起きるから。",
+    "exampleZh": "再让我睡五分钟……马上就起。"
+  },
+  {
+    "rank": 165,
+    "word": "協力",
+    "reading": "きょうりょく · kyōryoku",
+    "pos": "名词",
+    "meaning": "合作、协助",
+    "collocation": "ご協力ありがとうございます（感谢配合）",
+    "example": "引っ越しは友達が協力してくれて助かった。",
+    "exampleZh": "搬家多亏了朋友帮忙，真是帮大忙了。"
+  },
+  {
+    "rank": 166,
+    "word": "場",
+    "reading": "ば · ba",
+    "pos": "名词",
+    "meaning": "场合、场所",
+    "collocation": "その場で（当场）",
+    "example": "その場の雰囲気で、つい笑ってしまった。",
+    "exampleZh": "被当场的气氛感染，一下子笑出来了。"
+  },
+  {
+    "rank": 167,
+    "word": "ほか",
+    "reading": "ほか · hoka",
+    "pos": "名词",
+    "meaning": "其他、另外",
+    "collocation": "そのほかに（除此之外）",
+    "example": "コーヒーのほかに、紅茶も用意してあるよ。",
+    "exampleZh": "除了咖啡之外，我还准备了红茶哦。"
+  },
+  {
+    "rank": 168,
+    "word": "生活",
+    "reading": "せいかつ · seikatsu",
+    "pos": "名词",
+    "meaning": "生活、日常",
+    "collocation": "一人暮らしの生活（独居生活）",
+    "example": "東京での生活にもやっと慣れてきたよ。",
+    "exampleZh": "我也终于慢慢习惯在东京的生活了。"
+  },
+  {
+    "rank": 169,
+    "word": "学校",
+    "reading": "がっこう · gakkō",
+    "pos": "名词",
+    "meaning": "学校",
+    "collocation": "学校に通う（上学）",
+    "example": "明日、学校が終わったらカラオケ行かない？",
+    "exampleZh": "明天放学后要不要去唱 K？"
+  },
+  {
+    "rank": 170,
+    "word": "予定",
+    "reading": "よてい · yotei",
+    "pos": "名词",
+    "meaning": "计划、日程、安排",
+    "collocation": "予定を立てる（制定计划）",
+    "example": "今週末の予定、もう決まってる？",
+    "exampleZh": "这周末的安排已经定好了吗？"
+  },
+  {
+    "rank": 171,
+    "word": "午後",
+    "reading": "ごご · gogo",
+    "pos": "名词",
+    "meaning": "下午",
+    "collocation": "午後の予定（下午的安排）",
+    "example": "午後は雨がやむって天気予報で言ってたよ。",
+    "exampleZh": "天气预报说下午雨就会停哦。"
+  },
+  {
+    "rank": 172,
+    "word": "対応",
+    "reading": "たいおう · taiō",
+    "pos": "名词",
+    "meaning": "应对、处理、对应",
+    "collocation": "丁寧に対応する（热情/细心接待）",
+    "example": "あの店の店員さんは対応がとても丁寧だね。",
+    "exampleZh": "那家店的店员服务态度真周到呢。"
+  },
+  {
+    "rank": 173,
+    "word": "市場",
+    "reading": "しじょう / いちば · shijō / ichiba",
+    "pos": "名词",
+    "meaning": "市场；集市",
+    "collocation": "魚市場（鱼市场）",
+    "example": "早起きして市場で新鮮な海鮮丼を食べた。",
+    "exampleZh": "早起去市场吃了新鲜的海鲜盖饭。"
+  },
+  {
+    "rank": 174,
+    "word": "開発",
+    "reading": "かいはつ · kaihatsu",
+    "pos": "名词",
+    "meaning": "开发、研发",
+    "collocation": "新商品を開発する（研发新产品）",
+    "example": "今の部署では新しいアプリの開発を担当してる。",
+    "exampleZh": "我现在的部门负责研发新 App。"
+  },
+  {
+    "rank": 175,
+    "word": "発展",
+    "reading": "はってん · hatten",
+    "pos": "名词",
+    "meaning": "发展、兴盛",
+    "collocation": "経済の発展（经济发展）",
+    "example": "この街はここ数年で急速に発展したね。",
+    "exampleZh": "这座城市这几年发展得真快啊。"
+  },
+  {
+    "rank": 176,
+    "word": "年度",
+    "reading": "ねんど · nendo",
+    "pos": "名词",
+    "meaning": "年度（学年、财年）",
+    "collocation": "新年度（新年度/新学年）",
+    "example": "新年度に向けて、新しい手帳を買った。",
+    "exampleZh": "为了迎接新年度，买了一本新的手账本。"
+  },
+  {
+    "rank": 177,
+    "word": "会社",
+    "reading": "かいしゃ · kaisha",
+    "pos": "名词",
+    "meaning": "公司",
+    "collocation": "会社を休む（请假不去公司）",
+    "example": "今日の会社、思ったより早く終わってラッキー。",
+    "exampleZh": "今天比预想的下班早，真走运。"
+  },
+  {
+    "rank": 178,
+    "word": "文化",
+    "reading": "ぶんか · bunka",
+    "pos": "名词",
+    "meaning": "文化",
+    "collocation": "食文化（饮食文化）",
+    "example": "いろんな国の食文化に触れるのが好きだ。",
+    "exampleZh": "我很喜欢接触不同国家的饮食文化。"
+  },
+  {
+    "rank": 179,
+    "word": "側",
+    "reading": "がわ · gawa",
+    "pos": "名词",
+    "meaning": "……侧、……边",
+    "collocation": "窓側の席（靠窗的座位）",
+    "example": "新幹線は富士山が見える窓側の席が人気だよね。",
+    "exampleZh": "新干线还是能看到富士山的靠窗座位最抢手呢。"
+  },
+  {
+    "rank": 180,
+    "word": "ニュース",
+    "reading": "ニュース · nyūsu",
+    "pos": "名词",
+    "meaning": "新闻",
+    "collocation": "ニュースを見る（看新闻）",
+    "example": "朝のニュースで桜の開花宣言が出たって言ってた。",
+    "exampleZh": "早间新闻里说樱花已经宣布开花了。"
+  },
+  {
+    "rank": 181,
+    "word": "計画",
+    "reading": "けいかく · keikaku",
+    "pos": "名词",
+    "meaning": "计划、规划",
+    "collocation": "旅行の計画（旅行计划）",
+    "example": "GWの旅行計画、そろそろ立て始めようか。",
+    "exampleZh": "黄金周的旅行计划，差不多该开始制定了吧。"
+  },
+  {
+    "rank": 182,
+    "word": "内",
+    "reading": "うち / ない · uchi / nai",
+    "pos": "名词",
+    "meaning": "里面、之内；趁着",
+    "collocation": "今のうちに（趁现在）",
+    "example": "熱いうちに、どうぞ召し上がってください。",
+    "exampleZh": "趁热请慢用。"
+  },
+  {
+    "rank": 183,
+    "word": "しかし",
+    "reading": "しかし · shikashi",
+    "pos": "接续词",
+    "meaning": "但是、然而",
+    "collocation": "しかし一方で（然而另一方面）",
+    "example": "何度も挑戦した。しかし、なかなかうまくいかない。",
+    "exampleZh": "试了好多次，然而还是不太顺利。"
+  },
+  {
+    "rank": 184,
+    "word": "手",
+    "reading": "て · te",
+    "pos": "名词",
+    "meaning": "手；手段",
+    "collocation": "手を洗う（洗手）",
+    "example": "外から帰ったら、まず手を洗おうね。",
+    "exampleZh": "从外面回来，先洗手哦。"
+  },
+  {
+    "rank": 185,
+    "word": "四",
+    "reading": "よん / し · yon / shi",
+    "pos": "数词",
+    "meaning": "四、4",
+    "collocation": "四人家族（四口之家）",
+    "example": "明日は四時に起きなきゃいけないんだ。",
+    "exampleZh": "明天四点就得起床了。"
+  },
+  {
+    "rank": 186,
+    "word": "たら",
+    "reading": "たら · tara",
+    "pos": "助词",
+    "meaning": "如果……的话；……之后",
+    "collocation": "家に着いたら（到家之后）",
+    "example": "駅に着いたら、LINEで連絡してね。",
+    "exampleZh": "到车站之后，发 LINE 告诉我一声哦。"
+  },
+  {
+    "rank": 187,
+    "word": "ほど",
+    "reading": "ほど · hodo",
+    "pos": "副助词",
+    "meaning": "程度、大约；越……越……",
+    "collocation": "驚くほど（令人惊讶地）",
+    "example": "目が覚めるほどおいしいコーヒーを飲んだ。",
+    "exampleZh": "喝到了一杯好喝到让人清醒的咖啡。"
+  },
+  {
+    "rank": 188,
+    "word": "県内",
+    "reading": "けんない · kennai",
+    "pos": "名词",
+    "meaning": "县内",
+    "collocation": "県内を巡る（在县内转转）",
+    "example": "今度の休みは県内の温泉を巡ってみよう。",
+    "exampleZh": "下次休假打算在县里到处泡泡温泉。"
+  },
+  {
+    "rank": 189,
+    "word": "昨年",
+    "reading": "さくねん · sakunen",
+    "pos": "名词",
+    "meaning": "去年（较正式）",
+    "collocation": "昨年の今頃（去年这个时候）",
+    "example": "昨年の今頃はちょうど引っ越しの準備をしてたな。",
+    "exampleZh": "去年这个时候正好在准备搬家呢。"
+  },
+  {
+    "rank": 190,
+    "word": "環境",
+    "reading": "かんきょう · kankyō",
+    "pos": "名词",
+    "meaning": "环境",
+    "collocation": "職場環境（工作环境）",
+    "example": "静かで集中できる環境で勉強したいな。",
+    "exampleZh": "好想在安静、能集中精力的环境里学习啊。"
+  },
+  {
+    "rank": 191,
+    "word": "場合",
+    "reading": "ばあい · baai",
+    "pos": "名词",
+    "meaning": "情况、场合",
+    "collocation": "雨の場合（万一下雨的话）",
+    "example": "雨の場合は、イベントは体育館で行います。",
+    "exampleZh": "如果下雨的话，活动改在体育馆举行。"
+  },
+  {
+    "rank": 192,
+    "word": "初めて",
+    "reading": "はじめて · hajimete",
+    "pos": "副词",
+    "meaning": "第一次、初次",
+    "collocation": "初めて会う（初次见面）",
+    "example": "一人暮らしは初めてだから、ちょっとワクワクする。",
+    "exampleZh": "还是头一次一个人住，有点小激动。"
+  },
+  {
+    "rank": 193,
+    "word": "結果",
+    "reading": "けっか · kekka",
+    "pos": "名词",
+    "meaning": "结果",
+    "collocation": "検査の結果（检查结果）",
+    "example": "テストの結果が返ってくるまでドキドキする。",
+    "exampleZh": "考试结果发下来之前心一直怦怦跳。"
+  },
+  {
+    "rank": 194,
+    "word": "説明",
+    "reading": "せつめい · setsumei",
+    "pos": "名词",
+    "meaning": "说明、解释",
+    "collocation": "詳しく説明する（详细解释）",
+    "example": "マニュアルの説明がすごくわかりやすかった。",
+    "exampleZh": "说明书的讲解写得非常清楚易懂。"
+  },
+  {
+    "rank": 195,
+    "word": "教育",
+    "reading": "きょういく · kyōiku",
+    "pos": "名词",
+    "meaning": "教育",
+    "collocation": "新人教育（新人培训）",
+    "example": "来月から後輩の教育を任されることになった。",
+    "exampleZh": "下个月起我要负责带新人了。"
+  },
+  {
+    "rank": 196,
+    "word": "今後",
+    "reading": "こんご · kongo",
+    "pos": "名词",
+    "meaning": "今后、以后",
+    "collocation": "今後の予定（今后的打算）",
+    "example": "今後ともよろしくお願いします。",
+    "exampleZh": "今后也请多多关照。"
+  },
+  {
+    "rank": 197,
+    "word": "実施",
+    "reading": "じっし · jisshi",
+    "pos": "名词",
+    "meaning": "实施、实行",
+    "collocation": "アンケートを実施する（开展问卷）",
+    "example": "来週から新しいルールが実施されるそうだ。",
+    "exampleZh": "听说下周起就要实行新规定了。"
+  },
+  {
+    "rank": 198,
+    "word": "どう",
+    "reading": "どう · dō",
+    "pos": "副词",
+    "meaning": "怎么、如何",
+    "collocation": "どうしよう（怎么办）",
+    "example": "週末の服、どれにしようかどう思う？",
+    "exampleZh": "周末穿哪件衣服好，你觉得呢？"
+  },
+  {
+    "rank": 199,
+    "word": "社長",
+    "reading": "しゃちょう · shachō",
+    "pos": "名词",
+    "meaning": "社长、总经理",
+    "collocation": "社長に報告する（向社长汇报）",
+    "example": "うちの社長はすごく気さくな人なんだよ。",
+    "exampleZh": "我们社长是个特别平易近人的人哦。"
+  },
+  {
+    "rank": 200,
+    "word": "大統領",
+    "reading": "だいとうりょう · daitōryō",
+    "pos": "名词",
+    "meaning": "总统",
+    "collocation": "大統領選（总统大选）",
+    "example": "テレビでアメリカ大統領の演説が流れていた。",
+    "exampleZh": "电视上正在播放美国总统的演讲。"
+  },
+  {
+    "rank": 201,
+    "word": "技術",
+    "reading": "ぎじゅつ · gijutsu",
+    "pos": "名词",
+    "meaning": "技术、手艺",
+    "collocation": "技術が身につく（掌握技术）",
+    "example": "AIの技術って本当にすごいスピードで進化してるね。",
+    "exampleZh": "AI 技术真是以惊人的速度在进化啊。"
+  },
+  {
+    "rank": 202,
+    "word": "センター",
+    "reading": "センター · sentā",
+    "pos": "名词",
+    "meaning": "中心、服务站",
+    "collocation": "コールセンター（客服中心）",
+    "example": "荷物のことはサポートセンターに問い合わせてみよう。",
+    "exampleZh": "快递的事去问问客服中心吧。"
+  },
+  {
+    "rank": 203,
+    "word": "建設",
+    "reading": "けんせつ · kensetsu",
+    "pos": "名词",
+    "meaning": "建设、建造",
+    "collocation": "建設中のビル（在建大楼）",
+    "example": "駅前に新しいホテルが建設中だよ。",
+    "exampleZh": "车站前面正在建一家新酒店呢。"
+  },
+  {
+    "rank": 204,
+    "word": "野球",
+    "reading": "やきゅう · yakyū",
+    "pos": "名词",
+    "meaning": "棒球",
+    "collocation": "野球を見に行く（去看棒球赛）",
+    "example": "金曜の夜、みんなでドームへ野球を見に行こう。",
+    "exampleZh": "周五晚上大家一起去巨蛋看棒球赛吧。"
+  },
+  {
+    "rank": 205,
+    "word": "声",
+    "reading": "こえ · koe",
+    "pos": "名词",
+    "meaning": "声音、嗓音",
+    "collocation": "声をかける（打招呼、搭话）",
+    "example": "困っていそうだったので、思わず声をかけた。",
+    "exampleZh": "看他好像遇到麻烦了，就忍不住过去搭了句话。"
+  },
+  {
+    "rank": 206,
+    "word": "年間",
+    "reading": "ねんかん · nenkan",
+    "pos": "名词",
+    "meaning": "一年间、全年",
+    "collocation": "年間パスポート（年卡/年票）",
+    "example": "遊園地の年間パスポートをついに買っちゃった！",
+    "exampleZh": "我终于买了游乐园的年卡！"
+  },
+  {
+    "rank": 207,
+    "word": "出場",
+    "reading": "しゅつじょう · shutsujō",
+    "pos": "名词",
+    "meaning": "出场、参赛",
+    "collocation": "全国大会に出場する（参加全国大赛）",
+    "example": "母校のバスケ部が全国大会に出場するんだって。",
+    "exampleZh": "听说母校的篮球队打进全国大赛了。"
+  },
+  {
+    "rank": 208,
+    "word": "市民",
+    "reading": "しみん · shimin",
+    "pos": "名词",
+    "meaning": "市民",
+    "collocation": "市民プール（市民游泳馆）",
+    "example": "夏は近所の市民プールによく泳ぎに行く。",
+    "exampleZh": "夏天我经常去附近的市民泳池游泳。"
+  },
+  {
+    "rank": 209,
+    "word": "大きな",
+    "reading": "おおきな · ōkina",
+    "pos": "连体词",
+    "meaning": "大的、重大的",
+    "collocation": "大きな声（大声）",
+    "example": "玄関に大きな荷物が届いてたよ。",
+    "exampleZh": "玄关那儿放着一个大包裹哦。"
+  },
+  {
+    "rank": 210,
+    "word": "一方",
+    "reading": "いっぽう · ippō",
+    "pos": "名词/接续",
+    "meaning": "另一方面；一味地",
+    "collocation": "その一方で（另一方面）",
+    "example": "便利になった一方で、少し寂しい気もするね。",
+    "exampleZh": "虽然变方便了，但总觉得也有点寂寞呢。"
+  },
+  {
+    "rank": 211,
+    "word": "首相",
+    "reading": "しゅしょう · shushō",
+    "pos": "名词",
+    "meaning": "首相、总理",
+    "collocation": "首相会見（首相记者会）",
+    "example": "ニュースで首相のコメントが紹介されていた。",
+    "exampleZh": "新闻里播报了首相的发言。"
+  },
+  {
+    "rank": 212,
+    "word": "地区",
+    "reading": "ちく · chiku",
+    "pos": "名词",
+    "meaning": "地区、小区",
+    "collocation": "住宅地区（住宅区）",
+    "example": "この地区は緑が多くて散歩にぴったりだ。",
+    "exampleZh": "这片区域绿化很多，特别适合散步。"
+  },
+  {
+    "rank": 213,
+    "word": "感じ",
+    "reading": "かんじ · kanji",
+    "pos": "名词",
+    "meaning": "感觉、气氛、样子",
+    "collocation": "いい感じ（感觉不错）",
+    "example": "部屋の模様替えをしたら、すごくいい感じになった！",
+    "exampleZh": "重新布置了一下房间，感觉一下子变超棒！"
+  },
+  {
+    "rank": 214,
+    "word": "軍",
+    "reading": "ぐん · gun",
+    "pos": "名词",
+    "meaning": "军队；军团",
+    "collocation": "一軍に昇格する（升入一队）",
+    "example": "野球部の彼は今年から一軍で活躍している。",
+    "exampleZh": "棒球部的他今年起就在一队大显身手了。"
+  },
+  {
+    "rank": 215,
+    "word": "影響",
+    "reading": "えいきょう · eikyō",
+    "pos": "名词",
+    "meaning": "影响",
+    "collocation": "影響を受ける（受到影响）",
+    "example": "台風の影響で、電車が少し遅れているみたい。",
+    "exampleZh": "受台风影响，电车好像有点晚点。"
+  },
+  {
+    "rank": 216,
+    "word": "会議",
+    "reading": "かいぎ · kaigi",
+    "pos": "名词",
+    "meaning": "会议",
+    "collocation": "会議に出る（参加会议）",
+    "example": "午前の会議が長引いて、ランチが遅くなっちゃった。",
+    "exampleZh": "上午的会议拖堂了，午饭吃晚了。"
+  },
+  {
+    "rank": 217,
+    "word": "次",
+    "reading": "つぎ · tsugi",
+    "pos": "名词",
+    "meaning": "下一个、下次",
+    "collocation": "次の駅（下一站）",
+    "example": "次の角を右に曲がるとコンビニがあるよ。",
+    "exampleZh": "下一个路口右转就有便利店哦。"
+  },
+  {
+    "rank": 218,
+    "word": "安全",
+    "reading": "あんぜん · anzen",
+    "pos": "形容动词",
+    "meaning": "安全",
+    "collocation": "安全第一（安全第一）",
+    "example": "暗い夜道は気をつけて、安全に帰ってね。",
+    "exampleZh": "晚上走夜路小心点，平平安安回家哦。"
+  },
+  {
+    "rank": 219,
+    "word": "中心",
+    "reading": "ちゅうしん · chūshin",
+    "pos": "名词",
+    "meaning": "中心、核心",
+    "collocation": "街の中心（市中心）",
+    "example": "街の中心に新しい広場ができたらしい。",
+    "exampleZh": "市中心好像建了一个新广场。"
+  },
+  {
+    "rank": 220,
+    "word": "作品",
+    "reading": "さくひん · sakuhin",
+    "pos": "名词",
+    "meaning": "作品",
+    "collocation": "代表作品（代表作）",
+    "example": "美術館で好きな作家の作品展を見てきた。",
+    "exampleZh": "去美术馆看了最喜欢的作家的作品展。"
+  },
+  {
+    "rank": 221,
+    "word": "新た",
+    "reading": "あらた · arata",
+    "pos": "形容动词",
+    "meaning": "新的、重新",
+    "collocation": "新たな一歩（新的一步）",
+    "example": "春から新たな気持ちで頑張ろうと思う。",
+    "exampleZh": "打算从春天开始以全新的心情努力。"
+  },
+  {
+    "rank": 222,
+    "word": "撮影",
+    "reading": "さつえい · satsuei",
+    "pos": "名词",
+    "meaning": "拍摄、摄影",
+    "collocation": "撮影禁止（禁止拍照）",
+    "example": "ここは撮影OKだから、たくさん撮っておこう。",
+    "exampleZh": "这里可以拍照，多拍几张吧。"
+  },
+  {
+    "rank": 223,
+    "word": "会長",
+    "reading": "かいちょう · kaichō",
+    "pos": "名词",
+    "meaning": "会长、主席",
+    "collocation": "自治会長（社区居委会会长）",
+    "example": "同窓会の会長から案内メールが届いた。",
+    "exampleZh": "收到了同学会会长发来的通知邮件。"
+  },
+  {
+    "rank": 224,
+    "word": "大学",
+    "reading": "だいがく · daigaku",
+    "pos": "名词",
+    "meaning": "大学",
+    "collocation": "大学に通う（上大学）",
+    "example": "大学時代の友達と久しぶりにご飯を食べた。",
+    "exampleZh": "和大学时代的朋友久违地一起吃了顿饭。"
+  },
+  {
+    "rank": 225,
+    "word": "提供",
+    "reading": "ていきょう · teikyō",
+    "pos": "名词",
+    "meaning": "提供",
+    "collocation": "サービスを提供する（提供服务）",
+    "example": "このカフェは無料Wi-Fiを提供しているから便利。",
+    "exampleZh": "这家咖啡馆提供免费 Wi-Fi，很方便。"
+  },
+  {
+    "rank": 226,
+    "word": "法",
+    "reading": "ほう · hō",
+    "pos": "名词",
+    "meaning": "法律；方法",
+    "collocation": "勉強法（学习方法）",
+    "example": "効率のいい勉強法があったら教えてほしいな。",
+    "exampleZh": "要是有高效率的学习方法，真想请教一下。"
+  },
+  {
+    "rank": 227,
+    "word": "そして",
+    "reading": "そして · soshite",
+    "pos": "接续词",
+    "meaning": "然后、而且",
+    "collocation": "そして最後に（然后最后）",
+    "example": "まず野菜を切って、そしてフライパンで炒めます。",
+    "exampleZh": "先把蔬菜切好，然后再放进平底锅里炒。"
+  },
+  {
+    "rank": 228,
+    "word": "優勝",
+    "reading": "ゆうしょう · yūshō",
+    "pos": "名词",
+    "meaning": "冠军、优胜",
+    "collocation": "優勝を果たす（夺得冠军）",
+    "example": "応援してたチームがついに優勝したよ！",
+    "exampleZh": "我支持的队伍终于夺冠啦！"
+  },
+  {
+    "rank": 229,
+    "word": "スポーツ",
+    "reading": "スポーツ · supōtsu",
+    "pos": "名词",
+    "meaning": "体育运动",
+    "collocation": "スポーツを楽しむ（享受运动）",
+    "example": "休みの日は何かスポーツをしたりしますか？",
+    "exampleZh": "休息日你平时会做点什么运动吗？"
+  },
+  {
+    "rank": 230,
+    "word": "省",
+    "reading": "しょう · shō",
+    "pos": "名词",
+    "meaning": "省（政府部门）；省去",
+    "collocation": "外務省（外务省/外交部）",
+    "example": "手間を省くために、カット野菜を買ってきた。",
+    "exampleZh": "为了省事，买来了切好的配菜。"
+  },
+  {
+    "rank": 231,
+    "word": "地方",
+    "reading": "ちほう · chihō",
+    "pos": "名词",
+    "meaning": "地方、外地、乡下",
+    "collocation": "地方へ移住する（移居外地）",
+    "example": "週末は地方の温泉街でのんびり過ごしたい。",
+    "exampleZh": "周末想去地方上的温泉小镇悠闲地度过。"
+  },
+  {
+    "rank": 232,
+    "word": "午前",
+    "reading": "ごぜん · gozen",
+    "pos": "名词",
+    "meaning": "上午",
+    "collocation": "午前中（上午期间）",
+    "example": "荷物は午前中に届く予定になってるよ。",
+    "exampleZh": "快递预计会在上午送到哦。"
+  },
+  {
+    "rank": 233,
+    "word": "状況",
+    "reading": "じょうきょう · jōkyō",
+    "pos": "名词",
+    "meaning": "状况、情况",
+    "collocation": "状況を確認する（确认情况）",
+    "example": "今の状況を整理して、みんなに共有しよう。",
+    "exampleZh": "把目前的状况梳理一下，同步给大家吧。"
+  },
+  {
+    "rank": 234,
+    "word": "員",
+    "reading": "いん · in",
+    "pos": "后缀",
+    "meaning": "成员、……员",
+    "collocation": "店員さん（店员）",
+    "example": "店員さんにサイズがあるか聞いてみよう。",
+    "exampleZh": "去问问店员还有没有这个尺码吧。"
+  },
+  {
+    "rank": 235,
+    "word": "管理",
+    "reading": "かんり · kanri",
+    "pos": "名词",
+    "meaning": "管理",
+    "collocation": "体調管理（健康管理）",
+    "example": "季節の変わり目は体調管理に気をつけようね。",
+    "exampleZh": "换季的时候要注意照顾好身体哦。"
+  },
+  {
+    "rank": 236,
+    "word": "八",
+    "reading": "はち · hachi",
+    "pos": "数词",
+    "meaning": "八、8",
+    "collocation": "八時間（八小时）",
+    "example": "毎日ちゃんと八時間は寝るようにしている。",
+    "exampleZh": "我尽量每天都睡足八个小时。"
+  },
+  {
+    "rank": 237,
+    "word": "地元",
+    "reading": "じもと · jimoto",
+    "pos": "名词",
+    "meaning": "本地、老家",
+    "collocation": "地元に帰る（回老家）",
+    "example": "地元に帰ると、いつも同じラーメン屋に行っちゃう。",
+    "exampleZh": "每次回老家，总会去那同一家拉面店。"
+  },
+  {
+    "rank": 238,
+    "word": "よ",
+    "reading": "よ · yo",
+    "pos": "助词",
+    "meaning": "……哦、……呀（告知/强调）",
+    "collocation": "大丈夫だよ（没关系的）",
+    "example": "これ、本当においしいから食べてみてよ！",
+    "exampleZh": "这个真的超级好吃，你快尝尝看呀！"
+  },
+  {
+    "rank": 239,
+    "word": "多い",
+    "reading": "おおい · ōi",
+    "pos": "形容词",
+    "meaning": "多的",
+    "collocation": "人が多い（人多）",
+    "example": "土曜日の渋谷はやっぱり人が多いなあ。",
+    "exampleZh": "周六的涩谷果然人好多啊。"
+  },
+  {
+    "rank": 240,
+    "word": "市内",
+    "reading": "しない · shinai",
+    "pos": "名词",
+    "meaning": "市内、市区内",
+    "collocation": "市内を走る（在市内行驶）",
+    "example": "市内なら自転車でどこへでも行けるよ。",
+    "exampleZh": "在市区里的话，骑自行车去哪儿都行。"
+  },
+  {
+    "rank": 241,
+    "word": "重要",
+    "reading": "じゅうよう · jūyō",
+    "pos": "形容动词",
+    "meaning": "重要",
+    "collocation": "重要なポイント（关键点）",
+    "example": "睡眠は健康にとってすごく重要な要素だよね。",
+    "exampleZh": "睡眠对健康来说是非常重要的一环呢。"
+  },
+  {
+    "rank": 242,
+    "word": "機",
+    "reading": "き · ki",
+    "pos": "名词/后缀",
+    "meaning": "机器；机会；飞机（架）",
+    "collocation": "洗濯機（洗衣机）",
+    "example": "これを機に、ずっと欲しかったカメラを買おうかな。",
+    "exampleZh": "趁这个机会，买下一直想要的相机吧。"
+  },
+  {
+    "rank": 243,
+    "word": "式",
+    "reading": "しき · shiki",
+    "pos": "名词/后缀",
+    "meaning": "仪式；……式",
+    "collocation": "卒業式（毕业典礼）",
+    "example": "妹の卒業式に家族みんなで出席した。",
+    "exampleZh": "全家一起出席了妹妹的毕业典礼。"
+  },
+  {
+    "rank": 244,
+    "word": "期待",
+    "reading": "きたい · kitai",
+    "pos": "名词",
+    "meaning": "期待",
+    "collocation": "期待に応える（不负期待）",
+    "example": "新しいレストラン、すごく期待して行ったんだ。",
+    "exampleZh": "我是怀着超高的期待去那家新餐厅的。"
+  },
+  {
+    "rank": 245,
+    "word": "同じ",
+    "reading": "おなじ · onaji",
+    "pos": "连体词/形容动词",
+    "meaning": "同样、相同",
+    "collocation": "同じタイミング（同一时间）",
+    "example": "うわ、まったく同じ服を着てきちゃったね！",
+    "exampleZh": "哇，咱们居然穿了一模一样的衣服来！"
+  },
+  {
+    "rank": 246,
+    "word": "政策",
+    "reading": "せいさく · seisaku",
+    "pos": "名词",
+    "meaning": "政策",
+    "collocation": "子育て政策（育儿政策）",
+    "example": "新しい政策で生活が少し楽になるといいな。",
+    "exampleZh": "希望新政策能让生活变得轻松一点。"
+  },
+  {
+    "rank": 247,
+    "word": "指摘",
+    "reading": "してき · shiteki",
+    "pos": "名词",
+    "meaning": "指出、指正",
+    "collocation": "ミスを指摘する（指出错误）",
+    "example": "先生に指摘されたところをすぐ直した。",
+    "exampleZh": "马上修改了老师指出来的部分。"
+  },
+  {
+    "rank": 248,
+    "word": "心",
+    "reading": "こころ · kokoro",
+    "pos": "名词",
+    "meaning": "心、心情",
+    "collocation": "心が温まる（心里暖暖的）",
+    "example": "友達の優しい言葉に心が温まった。",
+    "exampleZh": "朋友温柔的话语让我心里暖暖的。"
+  },
+  {
+    "rank": 249,
+    "word": "サービス",
+    "reading": "サービス · sābisu",
+    "pos": "名词",
+    "meaning": "服务；赠送",
+    "collocation": "サービスがいい（服务好）",
+    "example": "常連だからって、マスターがデザートをサービスしてくれた。",
+    "exampleZh": "因为是常客，老板还免费送了份甜点。"
+  },
+  {
+    "rank": 250,
+    "word": "仕事",
+    "reading": "しごと · shigoto",
+    "pos": "名词",
+    "meaning": "工作",
+    "collocation": "仕事が忙しい（工作忙）",
+    "example": "今週は仕事が立て込んでて、ちょっとバタバタしてる。",
+    "exampleZh": "这周工作全堆一块儿了，有点忙不过来。"
+  },
+  {
+    "rank": 251,
+    "word": "話",
+    "reading": "はなし · hanashi",
+    "pos": "名词",
+    "meaning": "话、谈话、故事",
+    "collocation": "話が合う（聊得来）",
+    "example": "彼女とは趣味が似てて、すごく話が合うんだ。",
+    "exampleZh": "我和她兴趣相投，特别聊得来。"
+  },
+  {
+    "rank": 252,
+    "word": "紹介",
+    "reading": "しょうかい · shōkai",
+    "pos": "名词",
+    "meaning": "介绍",
+    "collocation": "お店を紹介する（推荐店铺）",
+    "example": "友達に紹介してもらった美容室に行ってきた。",
+    "exampleZh": "去了朋友介绍的那家美容院。"
+  },
+  {
+    "rank": 253,
+    "word": "投票",
+    "reading": "とうひょう · tōhyō",
+    "pos": "名词",
+    "meaning": "投票",
+    "collocation": "ネット投票（网上投票）",
+    "example": "好きなキャラクターに毎日投票してるんだ。",
+    "exampleZh": "我每天都在给自己喜欢的角色投票。"
+  },
+  {
+    "rank": 254,
+    "word": "百",
+    "reading": "ひゃく · hyaku",
+    "pos": "数词",
+    "meaning": "百、100",
+    "collocation": "百円ショップ（百元店）",
+    "example": "便利なグッズはだいたい百円ショップで揃うよ。",
+    "exampleZh": "实用的小物件基本在百元店都能买齐。"
+  },
+  {
+    "rank": 255,
+    "word": "強い",
+    "reading": "つよい · tsuyoi",
+    "pos": "形容词",
+    "meaning": "强、坚强、厉害",
+    "collocation": "風が強い（风大）",
+    "example": "今日は風が強いから、帽子飛ばされないようにね。",
+    "exampleZh": "今天风很大，小心帽子别被吹跑了。"
+  },
+  {
+    "rank": 256,
+    "word": "車",
+    "reading": "くるま · kuruma",
+    "pos": "名词",
+    "meaning": "车、汽车",
+    "collocation": "車を運転する（开车）",
+    "example": "天気もいいし、車で海までドライブしない？",
+    "exampleZh": "天气这么好，开车去海边兜风怎么样？"
+  },
+  {
+    "rank": 257,
+    "word": "家族",
+    "reading": "かぞく · kazoku",
+    "pos": "名词",
+    "meaning": "家人、家庭",
+    "collocation": "家族で出かける（全家出门）",
+    "example": "お正月は家族みんなでゆっくり過ごすのが好き。",
+    "exampleZh": "过年的时候我喜欢和全家人一起悠闲度过。"
+  },
+  {
+    "rank": 258,
+    "word": "五輪",
+    "reading": "ごりん · gorin",
+    "pos": "名词",
+    "meaning": "奥运会（五环）",
+    "collocation": "五輪を見る（看奥运会）",
+    "example": "次の五輪はどこの国で開催されるんだっけ？",
+    "exampleZh": "下一届奥运会是在哪个国家举办来着？"
+  },
+  {
+    "rank": 259,
+    "word": "議員",
+    "reading": "ぎいん · giin",
+    "pos": "名词",
+    "meaning": "议员",
+    "collocation": "国会議員（国会议员）",
+    "example": "地元の議員さんが駅前で演説をしていた。",
+    "exampleZh": "当地的议员正在车站前做演讲。"
+  },
+  {
+    "rank": 260,
+    "word": "歴史",
+    "reading": "れきし · rekishi",
+    "pos": "名词",
+    "meaning": "历史",
+    "collocation": "歴史がある（有历史渊源）",
+    "example": "このお寺は五百年以上の歴史があるんだよ。",
+    "exampleZh": "这座寺庙已经有五百多年的历史了。"
+  },
+  {
+    "rank": 261,
+    "word": "報告",
+    "reading": "ほうこく · hōkoku",
+    "pos": "名词",
+    "meaning": "报告、汇报",
+    "collocation": "近況を報告する（汇报近况）",
+    "example": "旅行から帰ったら、写真と一緒に報告するね。",
+    "exampleZh": "旅行回来后，我把照片发给你汇报一下哦。"
+  },
+  {
+    "rank": 262,
+    "word": "メートル",
+    "reading": "メートル · mētoru",
+    "pos": "量词",
+    "meaning": "米（长度单位）",
+    "collocation": "百メートル（一百米）",
+    "example": "ここから百メートルくらい歩くと駅に着くよ。",
+    "exampleZh": "从这儿走个一百米左右就到车站了。"
+  },
+  {
+    "rank": 263,
+    "word": "九",
+    "reading": "きゅう / く · kyū / ku",
+    "pos": "数词",
+    "meaning": "九、9",
+    "collocation": "九時集合（九点集合）",
+    "example": "明日は朝九時に駅で待ち合わせね。",
+    "exampleZh": "明天早上九点在车站碰头哦。"
+  },
+  {
+    "rank": 264,
+    "word": "感",
+    "reading": "かん · kan",
+    "pos": "名词/后缀",
+    "meaning": "……感、感觉",
+    "collocation": "季節感（季节感）",
+    "example": "この部屋、統一感があってすごくおしゃれだね。",
+    "exampleZh": "这间屋子很有整体感，真好看。"
+  },
+  {
+    "rank": 265,
+    "word": "映画",
+    "reading": "えいが · eiga",
+    "pos": "名词",
+    "meaning": "电影",
+    "collocation": "映画を見る（看电影）",
+    "example": "話題のアニメ映画、今週末見に行く予定なんだ。",
+    "exampleZh": "那部热门动画电影，我打算这周末去看。"
+  },
+  {
+    "rank": 266,
+    "word": "客",
+    "reading": "きゃく · kyaku",
+    "pos": "名词",
+    "meaning": "客人、顾客",
+    "collocation": "お客さん（客人）",
+    "example": "週末のカフェはお客さんでにぎわっていた。",
+    "exampleZh": "周末的咖啡馆里挤满了客人，非常热闹。"
+  },
+  {
+    "rank": 267,
+    "word": "記者",
+    "reading": "きしゃ · kisha",
+    "pos": "名词",
+    "meaning": "记者",
+    "collocation": "記者会見（记者招待会）",
+    "example": "会場の前には大勢の記者が集まっていた。",
+    "exampleZh": "会场门口聚集了一大群记者。"
+  },
+  {
+    "rank": 268,
+    "word": "六",
+    "reading": "ろく · roku",
+    "pos": "数词",
+    "meaning": "六、6",
+    "collocation": "六畳の部屋（六叠大小的房间）",
+    "example": "目覚ましを六時にセットしたのに寝坊した。",
+    "exampleZh": "明明把闹钟设在了六点，结果还是睡过头了。"
+  },
+  {
+    "rank": 269,
+    "word": "国民",
+    "reading": "こくみん · kokumin",
+    "pos": "名词",
+    "meaning": "国民",
+    "collocation": "国民的アニメ（国民级动画）",
+    "example": "これは子どもから大人まで愛される国民的アニメだ。",
+    "exampleZh": "这是一部深受老少喜爱的国民级动画。"
+  },
+  {
+    "rank": 270,
+    "word": "生産",
+    "reading": "せいさん · seisan",
+    "pos": "名词",
+    "meaning": "生产",
+    "collocation": "生産が追いつかない（供不应求/生产跟不上）",
+    "example": "人気すぎて生産が追いついていないらしい。",
+    "exampleZh": "听说太火了，生产都跟不上了。"
+  },
+  {
+    "rank": 271,
+    "word": "によって",
+    "reading": "によって · ni yotte",
+    "pos": "惯用语",
+    "meaning": "根据……、因……而异；由……",
+    "collocation": "人によって違う（因人而异）",
+    "example": "季節によって、お店に並ぶ果物も変わるよね。",
+    "exampleZh": "根据季节不同，店里摆的水果也会变化呢。"
+  },
+  {
+    "rank": 272,
+    "word": "市長",
+    "reading": "しちょう · shichō",
+    "pos": "名词",
+    "meaning": "市长",
+    "collocation": "市長選（市长选举）",
+    "example": "新しい市長になってから公園がきれいになった。",
+    "exampleZh": "换了新市长之后，公园变漂亮了。"
+  },
+  {
+    "rank": 273,
+    "word": "女子",
+    "reading": "じょし · joshi",
+    "pos": "名词",
+    "meaning": "女生、女子",
+    "collocation": "女子会（闺蜜聚会）",
+    "example": "金曜の夜は友達とイタリアンで女子会だよ。",
+    "exampleZh": "周五晚上要和闺蜜们去吃意大利菜聚会。"
+  },
+  {
+    "rank": 274,
+    "word": "事件",
+    "reading": "じけん · jiken",
+    "pos": "名词",
+    "meaning": "事件、案件",
+    "collocation": "大事件（大事件）",
+    "example": "冷蔵庫のプリンが消えた！これぞ大事件だ。",
+    "exampleZh": "冰箱里的布丁不见了！这可是大事啊。"
+  },
+  {
+    "rank": 275,
+    "word": "住民",
+    "reading": "じゅうみん · jūmin",
+    "pos": "名词",
+    "meaning": "居民",
+    "collocation": "地元住民（当地居民）",
+    "example": "地元の住民に愛されている老舗のパン屋さん。",
+    "exampleZh": "一家深受当地居民喜爱的老字号面包店。"
+  },
+  {
+    "rank": 276,
+    "word": "担当",
+    "reading": "たんとう · tantō",
+    "pos": "名词",
+    "meaning": "负责、担当",
+    "collocation": "担当する（负责……）",
+    "example": "わからないことがあれば、担当の者に聞いてね。",
+    "exampleZh": "有什么不明白的，问负责的人就好。"
+  },
+  {
+    "rank": 277,
+    "word": "示し",
+    "reading": "しめし · shimeshi",
+    "pos": "名词",
+    "meaning": "展示、表明（示す的连用形）",
+    "collocation": "興味を示す（表现出兴趣）",
+    "example": "うちの猫、新しいおもちゃに全然興味を示さない。",
+    "exampleZh": "我家猫对新玩具完全提不起兴趣。"
+  },
+  {
+    "rank": 278,
+    "word": "交流",
+    "reading": "こうりゅう · kōryū",
+    "pos": "名词",
+    "meaning": "交流、互动",
+    "collocation": "交流を深める（加深交流）",
+    "example": "イベントを通して、いろんな人と交流できた。",
+    "exampleZh": "通过活动和各种各样的人交流了一番。"
+  },
+  {
+    "rank": 279,
+    "word": "事故",
+    "reading": "じこ · jiko",
+    "pos": "名词",
+    "meaning": "事故、意外",
+    "collocation": "交通事故（交通事故）",
+    "example": "雨の日は視界が悪いから、事故に気をつけてね。",
+    "exampleZh": "下雨天视线不好，注意安全别出事故。"
+  },
+  {
+    "rank": 280,
+    "word": "期",
+    "reading": "き · ki",
+    "pos": "名词",
+    "meaning": "时期、期限、届",
+    "collocation": "成長期（成长期）",
+    "example": "第一期のアニメ、一晩で全部見ちゃった！",
+    "exampleZh": "第一季的动画，我一晚上全看完了！"
+  },
+  {
+    "rank": 281,
+    "word": "思う",
+    "reading": "おもう · omou",
+    "pos": "动词",
+    "meaning": "想、认为、觉得",
+    "collocation": "〜と思う（我觉得……）",
+    "example": "焦らなくても、きっとうまくいくと思うよ。",
+    "exampleZh": "别着急，我觉得肯定会顺利的。"
+  },
+  {
+    "rank": 282,
+    "word": "局",
+    "reading": "きょく · kyoku",
+    "pos": "名词",
+    "meaning": "局（邮局、电视台）、部门",
+    "collocation": "郵便局（邮局）",
+    "example": "帰り道に郵便局に寄ってハガキを出してくる。",
+    "exampleZh": "回来的路上顺便去趟邮局把明信片寄了。"
+  },
+  {
+    "rank": 283,
+    "word": "高い",
+    "reading": "たかい · takai",
+    "pos": "形容词",
+    "meaning": "高；贵",
+    "collocation": "値段が高い（价格贵）",
+    "example": "このカフェ、ちょっと高いけどケーキが絶品なんだ。",
+    "exampleZh": "这家咖啡馆虽然有点贵，但蛋糕是一绝。"
+  },
+  {
+    "rank": 284,
+    "word": "男性",
+    "reading": "だんせい · dansei",
+    "pos": "名词",
+    "meaning": "男性",
+    "collocation": "男性向け（面向男性）",
+    "example": "最近は料理をする男性も増えてきたよね。",
+    "exampleZh": "最近会做饭的男生也越来越多了呢。"
+  },
+  {
+    "rank": 285,
+    "word": "人気",
+    "reading": "にんき · ninki",
+    "pos": "名词",
+    "meaning": "人气、受欢迎",
+    "collocation": "人気がある（受欢迎）",
+    "example": "この店はいつも行列ができるほど人気がある。",
+    "exampleZh": "这家店人气旺到总是要排队。"
+  },
+  {
+    "rank": 286,
+    "word": "団体",
+    "reading": "だんたい · dantai",
+    "pos": "名词",
+    "meaning": "团体、组织",
+    "collocation": "団体行動（集体行动）",
+    "example": "修学旅行は団体行動だから遅刻しないでね。",
+    "exampleZh": "修学旅行是集体行动，可别迟到哦。"
+  },
+  {
+    "rank": 287,
+    "word": "イベント",
+    "reading": "イベント · ibento",
+    "pos": "名词",
+    "meaning": "活动、盛会",
+    "collocation": "イベントに参加する（参加活动）",
+    "example": "今週末、公園でフードイベントがあるみたいだよ。",
+    "exampleZh": "这周末公园里好像有美食节活动。"
+  },
+  {
+    "rank": 288,
+    "word": "始め",
+    "reading": "はじめ · hajime",
+    "pos": "名词",
+    "meaning": "开始、开头",
+    "collocation": "〜を始め（以……为首）",
+    "example": "今年の始めに立てた目標、まだ覚えてる？",
+    "exampleZh": "年初定下的目标，你还记得吗？"
+  },
+  {
+    "rank": 289,
+    "word": "駅",
+    "reading": "えき · eki",
+    "pos": "名词",
+    "meaning": "车站",
+    "collocation": "駅で降りる（在车站下车）",
+    "example": "家から一番近い駅まで歩いて十分くらい。",
+    "exampleZh": "从家走到最近的车站大概要十分钟。"
+  },
+  {
+    "rank": 290,
+    "word": "東",
+    "reading": "ひがし · higashi",
+    "pos": "名词",
+    "meaning": "东、东边",
+    "collocation": "東口（东口）",
+    "example": "改札を出て、東口のほうへ進んでね。",
+    "exampleZh": "出了检票口，往东口那边走哦。"
+  },
+  {
+    "rank": 291,
+    "word": "候補",
+    "reading": "こうほ · kōho",
+    "pos": "名词",
+    "meaning": "候选、备选",
+    "collocation": "旅行先の候補（旅行目的地备选）",
+    "example": "次の旅行先の候補を三つに絞ってみたよ。",
+    "exampleZh": "我把下次旅行地的备选缩小到三个了。"
+  },
+  {
+    "rank": 292,
+    "word": "対象",
+    "reading": "たいしょう · taishō",
+    "pos": "名词",
+    "meaning": "对象、目标",
+    "collocation": "割引の対象（打折对象）",
+    "example": "学生証を見せれば、学割の対象になりますよ。",
+    "exampleZh": "出示学生证的话，就可以享受学生折扣哦。"
+  },
+  {
+    "rank": 293,
+    "word": "消費",
+    "reading": "しょうひ · shōhi",
+    "pos": "名词",
+    "meaning": "消费、消耗",
+    "collocation": "消費期限（保质期/赏味期）",
+    "example": "この牛乳、消費期限が今日までだから飲んじゃおう。",
+    "exampleZh": "这盒牛奶保质期到今天，赶紧喝了吧。"
+  },
+  {
+    "rank": 294,
+    "word": "成長",
+    "reading": "せいちょう · seichō",
+    "pos": "名词",
+    "meaning": "成长、增长",
+    "collocation": "成長を感じる（感受到成长）",
+    "example": "久しぶりに会った甥っ子の成長にびっくりした。",
+    "exampleZh": "见到久违的外甥，惊讶于他长这么大了。"
+  },
+  {
+    "rank": 295,
+    "word": "ドラマ",
+    "reading": "ドラマ · dorama",
+    "pos": "名词",
+    "meaning": "电视剧、连续剧",
+    "collocation": "ドラマを見る（追剧）",
+    "example": "今期のドラマ、どれかおもしろいの見てる？",
+    "exampleZh": "这一季的日剧，你有在追哪部好看的吗？"
+  },
+  {
+    "rank": 296,
+    "word": "政権",
+    "reading": "せいけん · seiken",
+    "pos": "名词",
+    "meaning": "政权、执政党",
+    "collocation": "政権交代（政权更替）",
+    "example": "ニュースで新しい政権の課題が議論されていた。",
+    "exampleZh": "新闻里正在讨论新政权面临的课题。"
+  },
+  {
+    "rank": 297,
+    "word": "共同",
+    "reading": "きょうどう · kyōdō",
+    "pos": "名词",
+    "meaning": "共同、合作",
+    "collocation": "共同作業（共同协作）",
+    "example": "みんなで共同で作った資料、やっと完成した！",
+    "exampleZh": "大家一起合作做的资料终于完成了！"
+  },
+  {
+    "rank": 298,
+    "word": "中央",
+    "reading": "ちゅうおう · chūō",
+    "pos": "名词",
+    "meaning": "中央、正中",
+    "collocation": "中央線（中央线电车）",
+    "example": "テーブルの中央に花を飾ると部屋が明るくなるね。",
+    "exampleZh": "在桌子正中间摆上花，屋子一下子就亮堂了。"
+  },
+  {
+    "rank": 299,
+    "word": "ここ",
+    "reading": "ここ · koko",
+    "pos": "代词",
+    "meaning": "这里、这儿",
+    "collocation": "ここだけの話（只在这里说/悄悄话）",
+    "example": "ここだけの話、来月から少し給料が上がるんだ。",
+    "exampleZh": "悄悄告诉你，下个月起要涨点工资了。"
+  },
+  {
+    "rank": 300,
+    "word": "生",
+    "reading": "なま / せい · nama / sei",
+    "pos": "名词/前缀",
+    "meaning": "生（鲜、生吃、直播）；生命",
+    "collocation": "生ビール（生啤）",
+    "example": "仕事終わりの生ビールは最高においしいね！",
+    "exampleZh": "下班后的一杯生啤简直太好喝了！"
+  },
+  {
+    "rank": 301,
+    "word": "被害",
+    "reading": "ひがい · higai",
+    "pos": "名词",
+    "meaning": "受灾、损害、损失",
+    "collocation": "被害に遭う（遭受损失）",
+    "example": "昨日の大雨で、近所の道が少し被害を受けたみたい。",
+    "exampleZh": "昨天下大雨，附近的路好像受了点损。"
+  },
+  {
+    "rank": 302,
+    "word": "姿",
+    "reading": "すがた · sugata",
+    "pos": "名词",
+    "meaning": "身影、样子、姿态",
+    "collocation": "後ろ姿（背影）",
+    "example": "一生懸命頑張る姿を見て、こっちまで元気が出た。",
+    "exampleZh": "看着他拼命努力的样子，我这边也跟着有干劲了。"
+  },
+  {
+    "rank": 303,
+    "word": "当時",
+    "reading": "とうじ · tōji",
+    "pos": "名词",
+    "meaning": "当时",
+    "collocation": "当時の写真（当时的照片）",
+    "example": "当時のことを思い出すと、今でもちょっと笑っちゃう。",
+    "exampleZh": "想起当时的事，现在都还会忍不住笑出来。"
+  },
+  {
+    "rank": 304,
+    "word": "対策",
+    "reading": "たいさく · taisaku",
+    "pos": "名词",
+    "meaning": "对策、措施",
+    "collocation": "花粉症対策（防花粉对策）",
+    "example": "そろそろ夏に向けて日焼け対策を始めなきゃ。",
+    "exampleZh": "差不多该为夏天开始做防晒措施了。"
+  },
+  {
+    "rank": 305,
+    "word": "商品",
+    "reading": "しょうひん · shōhin",
+    "pos": "名词",
+    "meaning": "商品",
+    "collocation": "人気商品（热门商品）",
+    "example": "このコンビニの新商品、もう試してみた？",
+    "exampleZh": "这家便利店的新品，你试过了吗？"
+  },
+  {
+    "rank": 306,
+    "word": "確認",
+    "reading": "かくにん · kakunin",
+    "pos": "名词",
+    "meaning": "确认",
+    "collocation": "確認する（确认一下）",
+    "example": "出かける前に、パスポート持ったかもう一回確認しよう。",
+    "exampleZh": "出门前再确认一遍护照带了没有。"
+  },
+  {
+    "rank": 307,
+    "word": "先",
+    "reading": "さき · saki",
+    "pos": "名词",
+    "meaning": "前面；刚才；未来；目的地",
+    "collocation": "お先に失礼します（我先走了/先告辞了）",
+    "example": "お先に失礼します！お疲れ様でした。",
+    "exampleZh": "我先走一步啦！大家辛苦了。"
+  },
+  {
+    "rank": 308,
+    "word": "場所",
+    "reading": "ばしょ · basho",
+    "pos": "名词",
+    "meaning": "地方、场所、位置",
+    "collocation": "場所を取る（占地方）",
+    "example": "落ち着いた場所でゆっくり話がしたいね。",
+    "exampleZh": "找个安静的地方慢慢聊吧。"
+  },
+  {
+    "rank": 309,
+    "word": "一つ",
+    "reading": "ひとつ · hitotsu",
+    "pos": "数词",
+    "meaning": "一个",
+    "collocation": "もう一つ（再来一个）",
+    "example": "すみません、ホットコーヒーを一つお願いします。",
+    "exampleZh": "不好意思，请给我来一杯热咖啡。"
+  },
+  {
+    "rank": 310,
+    "word": "強化",
+    "reading": "きょうか · kyōka",
+    "pos": "名词",
+    "meaning": "加强、强化",
+    "collocation": "セキュリティを強化する（加强安全）",
+    "example": "夏までに体力強化のためにジョギングを始めよう。",
+    "exampleZh": "为了增强体力，夏天前开始慢跑吧。"
+  },
+  {
+    "rank": 311,
+    "word": "生徒",
+    "reading": "せいと · seito",
+    "pos": "名词",
+    "meaning": "学生（初高中生、补习班学员）",
+    "collocation": "生徒に教える（教学生）",
+    "example": "あの先生、生徒からの人気がすごく高いんだって。",
+    "exampleZh": "听说那位老师在学生里人气特别高。"
+  },
+  {
+    "rank": 312,
+    "word": "国家",
+    "reading": "こっか · kokka",
+    "pos": "名词",
+    "meaning": "国家",
+    "collocation": "国家資格（国家资格证）",
+    "example": "来年こそ国家資格の試験に合格したいな。",
+    "exampleZh": "明年一定要考过那个国家资格证考试。"
+  },
+  {
+    "rank": 313,
+    "word": "個人",
+    "reading": "こじん · kojin",
+    "pos": "名词",
+    "meaning": "个人",
+    "collocation": "個人の感想（个人感想）",
+    "example": "あくまで個人の意見だけど、こっちの案がいいと思う。",
+    "exampleZh": "纯属个人意见，不过我觉得这个方案更好。"
+  },
+  {
+    "rank": 314,
+    "word": "他",
+    "reading": "ほか / た · hoka / ta",
+    "pos": "名词",
+    "meaning": "其他、另外",
+    "collocation": "他の人（其他人）",
+    "example": "他の人にも意見聞いてみようか。",
+    "exampleZh": "也问问其他人的意见吧。"
+  },
+  {
+    "rank": 315,
+    "word": "産業",
+    "reading": "さんぎょう · sangyō",
+    "pos": "名词",
+    "meaning": "产业、工业",
+    "collocation": "観光産業（旅游业）",
+    "example": "この街は観光産業がすごく盛んなんだ。",
+    "exampleZh": "这座城市的旅游业非常兴盛。"
+  },
+  {
+    "rank": 316,
+    "word": "一部",
+    "reading": "いちぶ · ichibu",
+    "pos": "名词",
+    "meaning": "一部分",
+    "collocation": "ほんの一部（仅仅一部分）",
+    "example": "これは全体のほんの一部にすぎないよ。",
+    "exampleZh": "这只不过是整体的很小一部分而已。"
+  },
+  {
+    "rank": 317,
+    "word": "保護",
+    "reading": "ほご · hogo",
+    "pos": "名词",
+    "meaning": "保护",
+    "collocation": "保護フィルム（保护膜）",
+    "example": "スマホを買ったら、まず画面に保護フィルムを貼る。",
+    "exampleZh": "买了新手机，第一件事就是贴屏幕保护膜。"
+  },
+  {
+    "rank": 318,
+    "word": "専門",
+    "reading": "せんもん · senmon",
+    "pos": "名词",
+    "meaning": "专业、专门",
+    "collocation": "専門店（专卖店）",
+    "example": "駅近くにチーズケーキの専門店ができたんだよ。",
+    "exampleZh": "车站附近新开了一家芝士蛋糕专卖店。"
+  },
+  {
+    "rank": 319,
+    "word": "電話",
+    "reading": "でんわ · denwa",
+    "pos": "名词",
+    "meaning": "电话",
+    "collocation": "電話をかける（打电话）",
+    "example": "あとで時間ができたら電話してもいい？",
+    "exampleZh": "待会儿有空的话可以给你打个电话吗？"
+  },
+  {
+    "rank": 320,
+    "word": "記念",
+    "reading": "きねん · kinen",
+    "pos": "名词",
+    "meaning": "纪念",
+    "collocation": "記念日（纪念日）",
+    "example": "来月は二人の記念日だから、ちょっといいお店予約したよ。",
+    "exampleZh": "下个月是咱俩的纪念日，我订了家不错的餐厅哦。"
+  },
+  {
+    "rank": 321,
+    "word": "明らか",
+    "reading": "あきらか · akiraka",
+    "pos": "形容动词",
+    "meaning": "明显、清楚",
+    "collocation": "明らかに〜だ（明显是……）",
+    "example": "さっきより明らかに顔色がよくなったね。",
+    "exampleZh": "脸色明显比刚才好多了呢。"
+  },
+  {
+    "rank": 322,
+    "word": "行う",
+    "reading": "おこなう · okonau",
+    "pos": "动词",
+    "meaning": "举行、进行",
+    "collocation": "テストを行う（进行测试）",
+    "example": "来週、システムの大規模なメンテナンスを行います。",
+    "exampleZh": "下周将进行系统的全面维护。"
+  },
+  {
+    "rank": 323,
+    "word": "全",
+    "reading": "ぜん · zen",
+    "pos": "前缀",
+    "meaning": "全部、全……",
+    "collocation": "全メニュー（全部菜单）",
+    "example": "この店の全メニューを制覇するのが目標！",
+    "exampleZh": "我的目标是把这家店的全部菜品都吃一遍！"
+  },
+  {
+    "rank": 324,
+    "word": "言葉",
+    "reading": "ことば · kotoba",
+    "pos": "名词",
+    "meaning": "语言、词语、话语",
+    "collocation": "言葉に詰まる（语塞）",
+    "example": "優しい言葉をかけてもらって、すごく救われた。",
+    "exampleZh": "听到那句温柔的话，整个人瞬间被治愈了。"
+  },
+  {
+    "rank": 325,
+    "word": "号",
+    "reading": "ごう · gō",
+    "pos": "后缀",
+    "meaning": "号、期",
+    "collocation": "一号車（1号车厢）",
+    "example": "電車の三号車あたりで待ち合わせしよう。",
+    "exampleZh": "咱们在电车三号车厢附近碰头吧。"
+  },
+  {
+    "rank": 326,
+    "word": "最後",
+    "reading": "さいご · saigo",
+    "pos": "名词",
+    "meaning": "最后",
+    "collocation": "最後まで（直到最后）",
+    "example": "この小説、最後のページまで目が離せなかった。",
+    "exampleZh": "这本小说让人一直看到最后一页都移不开眼。"
+  },
+  {
+    "rank": 327,
+    "word": "国内",
+    "reading": "こくない · kokunai",
+    "pos": "名词",
+    "meaning": "国内",
+    "collocation": "国内旅行（国内游）",
+    "example": "今年はのんびり国内旅行を楽しみたいな。",
+    "exampleZh": "今年想悠闲地来一次国内旅行。"
+  },
+  {
+    "rank": 328,
+    "word": "州",
+    "reading": "しゅう · shū",
+    "pos": "名词",
+    "meaning": "州（美国、澳洲等）",
+    "collocation": "カリフォルニア州（加利福尼亚州）",
+    "example": "夏休みにアメリカの西海岸の州を回ってみたい。",
+    "exampleZh": "暑假想去逛逛美国西海岸的几个州。"
+  },
+  {
+    "rank": 329,
+    "word": "会場",
+    "reading": "かいじょう · kaijō",
+    "pos": "名词",
+    "meaning": "会场、场地",
+    "collocation": "ライブ会場（演唱会现场）",
+    "example": "ライブ会場の熱気がすごくて圧倒された！",
+    "exampleZh": "演唱会现场的气氛太燃了，直接被震撼到！"
+  },
+  {
+    "rank": 330,
+    "word": "賞",
+    "reading": "しょう · shō",
+    "pos": "名词",
+    "meaning": "奖、奖项",
+    "collocation": "賞を取る（获奖）",
+    "example": "友達のイラストがコンテストで賞を取ったんだ！",
+    "exampleZh": "朋友的插画在比赛里获奖了！"
+  },
+  {
+    "rank": 331,
+    "word": "投資",
+    "reading": "とうし · tōshi",
+    "pos": "名词",
+    "meaning": "投资",
+    "collocation": "自己投資（自我投资）",
+    "example": "語学の勉強はいい自己投資になるよね。",
+    "exampleZh": "学外语是很棒的自我投资呢。"
+  },
+  {
+    "rank": 332,
+    "word": "書",
+    "reading": "しょ · sho",
+    "pos": "名词/后缀",
+    "meaning": "书、文书",
+    "collocation": "履歴書（简历）",
+    "example": "履歴書を書き終わったら、明日出しに行こう。",
+    "exampleZh": "写完简历明天就去寄出/投递。"
+  },
+  {
+    "rank": 333,
+    "word": "体験",
+    "reading": "たいけん · taiken",
+    "pos": "名词",
+    "meaning": "体验",
+    "collocation": "体験レッスン（体验课）",
+    "example": "ヨガの体験レッスンに申し込んでみたんだ。",
+    "exampleZh": "我报名了一节瑜伽体验课。"
+  },
+  {
+    "rank": 334,
+    "word": "副",
+    "reading": "ふく · fuku",
+    "pos": "前缀",
+    "meaning": "副……",
+    "collocation": "副社長（副总裁）",
+    "example": "彼女はうちのサークルの副代表を務めている。",
+    "exampleZh": "她担任我们社团的副社长。"
+  },
+  {
+    "rank": 335,
+    "word": "使用",
+    "reading": "しよう · shiyō",
+    "pos": "名词",
+    "meaning": "使用",
+    "collocation": "使用禁止（禁止使用）",
+    "example": "この部屋は撮影のため使用中になっています。",
+    "exampleZh": "这间屋子目前正在用于拍摄。"
+  },
+  {
+    "rank": 336,
+    "word": "道",
+    "reading": "みち · michi",
+    "pos": "名词",
+    "meaning": "路、道路",
+    "collocation": "道に迷う（迷路）",
+    "example": "初めての街でちょっと道に迷っちゃった。",
+    "exampleZh": "在陌生的城市里稍微有点迷路了。"
+  },
+  {
+    "rank": 337,
+    "word": "得",
+    "reading": "とく / え · toku / e",
+    "pos": "名词/动词",
+    "meaning": "划算、利益；得到",
+    "collocation": "早起きは三文の得（早起有好处）",
+    "example": "セットで頼むと三百円もお得になるよ。",
+    "exampleZh": "点套餐的话能划算三百日元哦。"
+  },
+  {
+    "rank": 338,
+    "word": "海外",
+    "reading": "かいがい · kaigai",
+    "pos": "名词",
+    "meaning": "海外、国外",
+    "collocation": "海外旅行（出境游）",
+    "example": "そろそろパスポートを更新して海外に行きたいな。",
+    "exampleZh": "差不多该换新护照去海外玩一趟了。"
+  },
+  {
+    "rank": 339,
+    "word": "際",
+    "reading": "さい / きわ · sai / kiwa",
+    "pos": "名词",
+    "meaning": "……之际、……的时候",
+    "collocation": "〜の際に（在……的时候）",
+    "example": "お帰りの際は、お忘れ物のないようご注意ください。",
+    "exampleZh": "离开时请注意不要落下随身物品。"
+  },
+  {
+    "rank": 340,
+    "word": "両",
+    "reading": "りょう · ryō",
+    "pos": "前缀",
+    "meaning": "两、双",
+    "collocation": "両手（双手）",
+    "example": "両手に荷物がいっぱいでドアが開けられない！",
+    "exampleZh": "两只手全拎着东西，没法开门啦！"
+  },
+  {
+    "rank": 341,
+    "word": "協会",
+    "reading": "きょうかい · kyōkai",
+    "pos": "名词",
+    "meaning": "协会",
+    "collocation": "協会の公式ルール（协会官方规则）",
+    "example": "日本茶の協会が主催するイベントに行ってきた。",
+    "exampleZh": "去参加了日本茶协会举办的活动。"
+  },
+  {
+    "rank": 342,
+    "word": "会見",
+    "reading": "かいけん · kaiken",
+    "pos": "名词",
+    "meaning": "记者会、会见",
+    "collocation": "会見を開く（召开记者会）",
+    "example": "優勝した選手が笑顔で会見に答えていた。",
+    "exampleZh": "夺冠的选手面带笑容接受了记者采访。"
+  },
+  {
+    "rank": 343,
+    "word": "決め",
+    "reading": "きめ · kime",
+    "pos": "名词",
+    "meaning": "决定（決める的连用形）",
+    "collocation": "決め手（决定性因素）",
+    "example": "家賃の安さがこの部屋を選んだ決め手になった。",
+    "exampleZh": "房租便宜成了选这间房子的决定性因素。"
+  },
+  {
+    "rank": 344,
+    "word": "により",
+    "reading": "により · ni yori",
+    "pos": "惯用语",
+    "meaning": "由于、根据（书面语）",
+    "collocation": "天候により中止（因天气取消）",
+    "example": "悪天候により、本日の花火大会は中止となりました。",
+    "exampleZh": "因天气恶劣，今日的烟花大会取消。"
+  },
+  {
+    "rank": 345,
+    "word": "型",
+    "reading": "かた / がた · kata / gata",
+    "pos": "名词/后缀",
+    "meaning": "型号、类型、血液型",
+    "collocation": "血液型（血型）",
+    "example": "最新型のスマホ、カメラがめちゃくちゃきれいらしい。",
+    "exampleZh": "最新款的手机听说拍照特别清晰。"
+  },
+  {
+    "rank": 346,
+    "word": "指導",
+    "reading": "しどう · shidō",
+    "pos": "名词",
+    "meaning": "指导、教导",
+    "collocation": "優しく指導する（耐心指导）",
+    "example": "コーチの指導のおかげでフォームがきれいになった。",
+    "exampleZh": "多亏教练的指导，动作标准多了。"
+  },
+  {
+    "rank": 347,
+    "word": "機関",
+    "reading": "きかん · kikan",
+    "pos": "名词",
+    "meaning": "机构、机关；交通工具",
+    "collocation": "公共交通機関（公共交通）",
+    "example": "ライブ当日は公共交通機関をご利用ください。",
+    "exampleZh": "演唱会当天请乘坐公共交通工具前往。"
+  },
+  {
+    "rank": 348,
+    "word": "拡大",
+    "reading": "かくだい · kakudai",
+    "pos": "名词",
+    "meaning": "扩大、放大",
+    "collocation": "写真を拡大する（放大照片）",
+    "example": "画面を拡大して細かい文字を確認した。",
+    "exampleZh": "放大屏幕看了看小字。"
+  },
+  {
+    "rank": 349,
+    "word": "とき",
+    "reading": "とき · toki",
+    "pos": "名词/助词",
+    "meaning": "……的时候；事先做好（ておく缩略）",
+    "collocation": "言っとく（事先说好）",
+    "example": "大事な予定はカレンダーにメモしとこう。",
+    "exampleZh": "重要的日程先记在日历上吧。"
+  },
+  {
+    "rank": 350,
+    "word": "代",
+    "reading": "だい · dai",
+    "pos": "后缀/名词",
+    "meaning": "……费；年代",
+    "collocation": "電気代（电费）",
+    "example": "今月の電気代が思ったより高くてびっくりした。",
+    "exampleZh": "这个月电费比想象的高，吓了一跳。"
+  },
+  {
+    "rank": 351,
+    "word": "それぞれ",
+    "reading": "それぞれ · sorezore",
+    "pos": "副词/名词",
+    "meaning": "各自、分别",
+    "collocation": "人それぞれ（各不相同）",
+    "example": "好きな食べ物は人それぞれだよね。",
+    "exampleZh": "喜欢的食物真是因人而异呢。"
+  },
+  {
+    "rank": 352,
+    "word": "制度",
+    "reading": "せいど · seido",
+    "pos": "名词",
+    "meaning": "制度",
+    "collocation": "ポイント制度（积分制度）",
+    "example": "この店のポイント制度、結構貯まりやすいよ。",
+    "exampleZh": "这家店的积分制度还挺容易攒的哦。"
+  },
+  {
+    "rank": 353,
+    "word": "でしょ",
+    "reading": "でしょ · desho",
+    "pos": "助动词",
+    "meaning": "……吧？（でしょう口语）",
+    "collocation": "そうでしょ？（对吧？）",
+    "example": "これ、絶対おいしいでしょ？一口食べてみて！",
+    "exampleZh": "这个肯定很好吃吧？快尝一口！"
+  },
+  {
+    "rank": 354,
+    "word": "基地",
+    "reading": "きち · kichi",
+    "pos": "名词",
+    "meaning": "基地",
+    "collocation": "秘密基地（秘密基地）",
+    "example": "子どもの頃、空き地に秘密基地を作ったな。",
+    "exampleZh": "小时候在空地上搭过秘密基地呢。"
+  },
+  {
+    "rank": 355,
+    "word": "内容",
+    "reading": "ないよう · naiyō",
+    "pos": "名词",
+    "meaning": "内容",
+    "collocation": "メールの内容（邮件内容）",
+    "example": "さっき届いたメールの内容、もう確認した？",
+    "exampleZh": "刚才收到的邮件内容，你确认了吗？"
+  },
+  {
+    "rank": 356,
+    "word": "水",
+    "reading": "みず · mizu",
+    "pos": "名词",
+    "meaning": "水、凉水",
+    "collocation": "冷たい水（冰水）",
+    "example": "お風呂上がりに飲む冷たい水がたまらない！",
+    "exampleZh": "洗完澡喝一口凉水简直爽翻了！"
+  },
+  {
+    "rank": 357,
+    "word": "総合",
+    "reading": "そうごう · sōgō",
+    "pos": "名词",
+    "meaning": "综合",
+    "collocation": "総合病院（综合医院）",
+    "example": "総合的に判断して、やっぱりこっちがいいと思う。",
+    "exampleZh": "综合判断下来，还是觉得这个更好。"
+  },
+  {
+    "rank": 358,
+    "word": "最終",
+    "reading": "さいしゅう · saishū",
+    "pos": "名词",
+    "meaning": "最终、末班",
+    "collocation": "最終電車（末班电车）",
+    "example": "危ない！もうすぐ最終電車が出ちゃうよ！",
+    "exampleZh": "糟了！末班车马上就要开了！"
+  },
+  {
+    "rank": 359,
+    "word": "経験",
+    "reading": "けいけん · keiken",
+    "pos": "名词",
+    "meaning": "经验、经历",
+    "collocation": "いい経験（宝贵经验）",
+    "example": "失敗したことも、あとから思えばいい経験だよね。",
+    "exampleZh": "就算失败了，事后想想也是很宝贵的经历。"
+  },
+  {
+    "rank": 360,
+    "word": "実現",
+    "reading": "じつげん · jitsugen",
+    "pos": "名词",
+    "meaning": "实现",
+    "collocation": "夢が実現する（梦想成真）",
+    "example": "ずっと話してた海外旅行がついに実現しそう！",
+    "exampleZh": "一直念叨的出国旅行终于要成行了！"
+  },
+  {
+    "rank": 361,
+    "word": "最も",
+    "reading": "もっとも · mottomo",
+    "pos": "副词",
+    "meaning": "最、最为",
+    "collocation": "最も人気がある（最受欢迎）",
+    "example": "一年の中で秋が最も過ごしやすい季節だと思う。",
+    "exampleZh": "我觉得一年当中秋天是最舒服的季节。"
+  },
+  {
+    "rank": 362,
+    "word": "相手",
+    "reading": "あいて · aite",
+    "pos": "名词",
+    "meaning": "对方、对手、伙伴",
+    "collocation": "相手の立場（对方的立场）",
+    "example": "相手の気持ちになって考えることも大切だよね。",
+    "exampleZh": "站在对方的角度思考也很重要呢。"
+  },
+  {
+    "rank": 363,
+    "word": "入り",
+    "reading": "いり · iri",
+    "pos": "名词/后缀",
+    "meaning": "进入；装有……（如5个装）",
+    "collocation": "お気に入り（最喜欢的/收藏）",
+    "example": "このバッグ、最近の一番のお気に入りなんだ。",
+    "exampleZh": "这个包是我最近最喜欢的单品。"
+  },
+  {
+    "rank": 364,
+    "word": "展開",
+    "reading": "てんかい · tenkai",
+    "pos": "名词",
+    "meaning": "展开、发展（剧情、业务）",
+    "collocation": "予想外の展開（意想不到的剧情发展）",
+    "example": "ドラマの最後の展開が気になりすぎる！",
+    "exampleZh": "电视剧最后的剧情发展太让人好奇了！"
+  },
+  {
+    "rank": 365,
+    "word": "計",
+    "reading": "けい · kei",
+    "pos": "名词/后缀",
+    "meaning": "合计；……计（体温计等）",
+    "collocation": "体温計（体温计）",
+    "example": "なんだか寒気がするから、体温計で熱を測ってみよう。",
+    "exampleZh": "总觉得有点发冷，用体温计量下体温吧。"
+  },
+  {
+    "rank": 366,
+    "word": "経営",
+    "reading": "けいえい · keiei",
+    "pos": "名词",
+    "meaning": "经营",
+    "collocation": "カフェを経営する（经营咖啡馆）",
+    "example": "いつか自分の小さな本屋を経営するのが夢なんだ。",
+    "exampleZh": "总有一天开一家属于自己的小书店是我的梦想。"
+  },
+  {
+    "rank": 367,
+    "word": "最大",
+    "reading": "さいだい · saidai",
+    "pos": "名词",
+    "meaning": "最大",
+    "collocation": "最大の魅力（最大的魅力）",
+    "example": "新幹線並みのスピードが最大の特徴だ。",
+    "exampleZh": "媲美新干线的速度是它最大的特点。"
+  },
+  {
+    "rank": 368,
+    "word": "主催",
+    "reading": "しゅさい · shusai",
+    "pos": "名词",
+    "meaning": "主办",
+    "collocation": "地元主催のイベント（当地主办的活动）",
+    "example": "今度のフリマは商店街が主催してるんだって。",
+    "exampleZh": "听说这次的跳蚤市场是商店街主办的。"
+  },
+  {
+    "rank": 369,
+    "word": "台",
+    "reading": "だい · dai",
+    "pos": "量词/名词",
+    "meaning": "台、辆（机器/车辆量词）；台子",
+    "collocation": "車二台（两辆车）",
+    "example": "このスマホ、二台持ちすると結構便利なんだよ。",
+    "exampleZh": "手机拿两台用其实挺方便的。"
+  },
+  {
+    "rank": 370,
+    "word": "特別",
+    "reading": "とくべつ · tokubetsu",
+    "pos": "形容动词",
+    "meaning": "特别",
+    "collocation": "特別な日（特别的日子）",
+    "example": "今日は給料日だから、自分へのご褒美に特別なケーキを買った。",
+    "exampleZh": "今天发工资，买了块特别的蛋糕犒劳自己。"
+  },
+  {
+    "rank": 371,
+    "word": "グループ",
+    "reading": "グループ · gurūpu",
+    "pos": "名词",
+    "meaning": "小组、团体、群聊",
+    "collocation": "グループLINE（LINE 群聊）",
+    "example": "旅行の写真をグループLINEに全部送っておいたよ！",
+    "exampleZh": "旅行的照片我都发到 LINE 群里啦！"
+  },
+  {
+    "rank": 372,
+    "word": "海",
+    "reading": "うみ · umi",
+    "pos": "名词",
+    "meaning": "海、大海",
+    "collocation": "海へ行く（去海边）",
+    "example": "夏になったら絶対に海へ行って泳ぎたい！",
+    "exampleZh": "到了夏天一定要去海边游泳！"
+  },
+  {
+    "rank": 373,
+    "word": "決勝",
+    "reading": "けっしょう · kesshō",
+    "pos": "名词",
+    "meaning": "决赛",
+    "collocation": "決勝に進む（晋级决赛）",
+    "example": "いよいよ明日の夜、ワールドカップの決勝だね。",
+    "exampleZh": "终于到明晚的世界杯决赛了呢。"
+  },
+  {
+    "rank": 374,
+    "word": "決定",
+    "reading": "けってい · kettei",
+    "pos": "名词",
+    "meaning": "决定",
+    "collocation": "開催決定（决定举办）",
+    "example": "来月の旅行先、沖縄に決定したよ！",
+    "exampleZh": "下个月的旅行地定下来了，去冲绳！"
+  },
+  {
+    "rank": 375,
+    "word": "関連",
+    "reading": "かんれん · kanren",
+    "pos": "名词",
+    "meaning": "相关、关联",
+    "collocation": "関連ニュース（相关新闻）",
+    "example": "その本と関連のある映画も最近見つけたんだ。",
+    "exampleZh": "最近还找到了一部和那本书相关的电影。"
+  },
+  {
+    "rank": 376,
+    "word": "近く",
+    "reading": "ちかく · chikaku",
+    "pos": "名词/副词",
+    "meaning": "附近；将近",
+    "collocation": "駅の近く（车站附近）",
+    "example": "駅の近くに遅くまで開いてるカフェある？",
+    "exampleZh": "车站附近有开到很晚的咖啡馆吗？"
+  },
+  {
+    "rank": 377,
+    "word": "労働",
+    "reading": "ろうどう · rōdō",
+    "pos": "名词",
+    "meaning": "劳动、工作",
+    "collocation": "労働時間（工作时间）",
+    "example": "無理な労働は体に毒だから、ちゃんと休もうね。",
+    "exampleZh": "过度劳累伤身体，要好好休息哦。"
+  },
+  {
+    "rank": 378,
+    "word": "外国",
+    "reading": "がいこく · gaikoku",
+    "pos": "名词",
+    "meaning": "外国",
+    "collocation": "外国語（外语）",
+    "example": "最近、外国の映画を字幕なしで見てみるのにハマってる。",
+    "exampleZh": "最近迷上了不看字幕直接看外国电影。"
+  },
+  {
+    "rank": 379,
+    "word": "公開",
+    "reading": "こうかい · kōkai",
+    "pos": "名词",
+    "meaning": "公开、上映",
+    "collocation": "映画が公開される（电影上映）",
+    "example": "来週公開の映画、初日に見に行こうと思ってる。",
+    "exampleZh": "下周上映的电影，我打算首映当天去看。"
+  },
+  {
+    "rank": 380,
+    "word": "党",
+    "reading": "とう · tō",
+    "pos": "名词",
+    "meaning": "政党；……派（党）",
+    "collocation": "甘党（甜食党）",
+    "example": "私はどちらかというと辛党より甘党かな。",
+    "exampleZh": "要说的话，比起吃辣的，我更偏爱甜食党。"
+  },
+  {
+    "rank": 381,
+    "word": "気",
+    "reading": "き · ki",
+    "pos": "名词",
+    "meaning": "心情、精神、心思",
+    "collocation": "気になる（在意、好奇）",
+    "example": "あの看板のメニュー、さっきからずっと気になってるんだ。",
+    "exampleZh": "那个招牌上的菜，从刚才起我就一直很在意。"
+  },
+  {
+    "rank": 382,
+    "word": "記事",
+    "reading": "きじ · kiji",
+    "pos": "名词",
+    "meaning": "文章、新闻报道",
+    "collocation": "記事を読む（读文章）",
+    "example": "今朝ネットで面白い記事を見つけたからシェアするね。",
+    "exampleZh": "今早在网上看到篇很有意思的文章，分享给你。"
+  },
+  {
+    "rank": 383,
+    "word": "よく",
+    "reading": "よく · yoku",
+    "pos": "副词",
+    "meaning": "经常；好好地；很",
+    "collocation": "よく行く店（常去的店）",
+    "example": "休みの日はよくその公園を散歩してるよ。",
+    "exampleZh": "休息日我经常去那个公园散步。"
+  },
+  {
+    "rank": 384,
+    "word": "品",
+    "reading": "ひん / しな · hin / shina",
+    "pos": "名词",
+    "meaning": "商品、物品；品格",
+    "collocation": "一点物（孤品/独一无二的物品）",
+    "example": "フリマアプリで掘り出し物の品を見つけた。",
+    "exampleZh": "在二手 App 上淘到了超值的东西。"
+  },
+  {
+    "rank": 385,
+    "word": "ただ",
+    "reading": "ただ · tada",
+    "pos": "副词/接续",
+    "meaning": "只是、仅仅；免费；不过",
+    "collocation": "ただいま（我回来了）",
+    "example": "入場料はただだから、気軽に入ってみようよ。",
+    "exampleZh": "入场费是免费的，随便进去逛逛吧。"
+  },
+  {
+    "rank": 386,
+    "word": "整備",
+    "reading": "せいび · seibi",
+    "pos": "名词",
+    "meaning": "整修、完善、保养",
+    "collocation": "道路の整備（道路整修）",
+    "example": "自転車のブレーキをちゃんと整備してもらった。",
+    "exampleZh": "让人把自行车的刹车好好检修了一下。"
+  },
+  {
+    "rank": 387,
+    "word": "協議",
+    "reading": "きょうぎ · kyōgi",
+    "pos": "名词",
+    "meaning": "协商、商议",
+    "collocation": "協議を重ねる（反复协商）",
+    "example": "みんなで協議した結果、日程を来週にずらすことにした。",
+    "exampleZh": "大家商量下来的结果，决定把日程挪到下周。"
+  },
+  {
+    "rank": 388,
+    "word": "練習",
+    "reading": "れんしゅう · renshū",
+    "pos": "名词",
+    "meaning": "练习",
+    "collocation": "ギターを練習する（练吉他）",
+    "example": "毎日少しずつ練習すれば、必ず弾けるようになるよ。",
+    "exampleZh": "每天练一点的话，肯定能弹会的。"
+  },
+  {
+    "rank": 389,
+    "word": "自然",
+    "reading": "しぜん · shizen",
+    "pos": "名词/形容动词",
+    "meaning": "大自然；自然而然",
+    "collocation": "自然が豊か（自然风光丰富）",
+    "example": "たまには自然の中でキャンプでもしたいなあ。",
+    "exampleZh": "偶尔也想去大自然里露个营什么的啊。"
+  },
+  {
+    "rank": 390,
+    "word": "報道",
+    "reading": "ほうどう · hōdō",
+    "pos": "名词",
+    "meaning": "报道",
+    "collocation": "テレビで報道される（电视报道）",
+    "example": "朝の番組でそのニュースが大きく報道されていた。",
+    "exampleZh": "早间节目里大篇幅报道了那条新闻。"
+  },
+  {
+    "rank": 391,
+    "word": "合わせ",
+    "reading": "あわせ · awase",
+    "pos": "名词",
+    "meaning": "结合、搭配（合わせる）",
+    "collocation": "待ち合わせ（碰面、约会）",
+    "example": "五時に駅の前で待ち合わせね。",
+    "exampleZh": "五点在车站前面碰头哦。"
+  },
+  {
+    "rank": 392,
+    "word": "外",
+    "reading": "そと · soto",
+    "pos": "名词",
+    "meaning": "外面、室外",
+    "collocation": "外に出る（出门）",
+    "example": "今日は天気がいいから、外でランチを食べよう。",
+    "exampleZh": "今天天气真好，去外面吃午饭吧。"
+  },
+  {
+    "rank": 393,
+    "word": "最高",
+    "reading": "さいこう · saikō",
+    "pos": "形容动词/名词",
+    "meaning": "最棒、最高",
+    "collocation": "最高に楽しい（开心到极点）",
+    "example": "温泉のあとのフルーツ牛乳、最高すぎる！",
+    "exampleZh": "泡完温泉来一瓶水果牛奶，简直太爽了！"
+  },
+  {
+    "rank": 394,
+    "word": "都市",
+    "reading": "とし · toshi",
+    "pos": "名词",
+    "meaning": "都市、城市",
+    "collocation": "大都市（大都市）",
+    "example": "大都市の夜景ってやっぱりきれいだよね。",
+    "exampleZh": "大都市的夜景果然很美啊。"
+  },
+  {
+    "rank": 395,
+    "word": "全体",
+    "reading": "ぜんたい · zentai",
+    "pos": "名词",
+    "meaning": "全体、整体",
+    "collocation": "全体のバランス（整体平衡）",
+    "example": "まずは全体の流れをざっと確認しよう。",
+    "exampleZh": "先粗略确认一下整体的流程吧。"
+  },
+  {
+    "rank": 396,
+    "word": "連続",
+    "reading": "れんぞく · renzoku",
+    "pos": "名词",
+    "meaning": "连续",
+    "collocation": "三日連続（连续三天）",
+    "example": "今週は三日連続でカレーを食べちゃった。",
+    "exampleZh": "这周连续三天都吃咖喱了。"
+  },
+  {
+    "rank": 397,
+    "word": "小",
+    "reading": "しょう / ちいさい · shō / chī",
+    "pos": "名词/前缀",
+    "meaning": "小、小份",
+    "collocation": "小サイズ（小份/小号）",
+    "example": "ラーメンは大じゃなくて小サイズにしておこう。",
+    "exampleZh": "拉面不点大碗了，点个小份的吧。"
+  },
+  {
+    "rank": 398,
+    "word": "推進",
+    "reading": "すいしん · suishin",
+    "pos": "名词",
+    "meaning": "推进、推动",
+    "collocation": "プロジェクトを推進する（推进项目）",
+    "example": "社内でもペーパーレス化を推進しているところだ。",
+    "exampleZh": "公司内部也正在推进无纸化办公。"
+  },
+  {
+    "rank": 399,
+    "word": "そんな",
+    "reading": "そんな · sonna",
+    "pos": "连体词",
+    "meaning": "那样的、这种",
+    "collocation": "そんなことないよ（没那回事）",
+    "example": "「私なんて全然ダメで…」「そんなことないよ、十分すごいよ！」",
+    "exampleZh": "“我根本不行啦……”“哪有的事，你已经很厉害了！”"
+  },
+  {
+    "rank": 400,
+    "word": "一般",
+    "reading": "いっぱん · ippan",
+    "pos": "名词",
+    "meaning": "一般、普通、大众",
+    "collocation": "一般的に（一般来说）",
+    "example": "この美術館は一般の人でも自由に入れるんだって。",
+    "exampleZh": "听说这家美术馆普通民众也能自由进去参观。"
+  },
+  {
+    "rank": 401,
+    "word": "体",
+    "reading": "からだ · karada",
+    "pos": "名词",
+    "meaning": "身体",
+    "collocation": "体に気をつける（保重身体）",
+    "example": "デスクワークばかりで体がガチガチに固まってる。",
+    "exampleZh": "老是坐办公室，身体都僵硬了。"
+  },
+  {
+    "rank": 402,
+    "word": "過去",
+    "reading": "かこ · kako",
+    "pos": "名词",
+    "meaning": "过去",
+    "collocation": "過去最高（历史新高）",
+    "example": "過去の写真を見返してたら、あっという間に一時間経ってた。",
+    "exampleZh": "翻看以前的照片，一眨眼就过去一小时了。"
+  },
+  {
+    "rank": 403,
+    "word": "用",
+    "reading": "よう · yō",
+    "pos": "名词/后缀",
+    "meaning": "用处、事情；……专用",
+    "collocation": "子供用（儿童专用）",
+    "example": "ちょっと用があるから、先に行っててくれる？",
+    "exampleZh": "我有点事要办，你能先过去吗？"
+  },
+  {
+    "rank": 404,
+    "word": "料理",
+    "reading": "りょうり · ryōri",
+    "pos": "名词",
+    "meaning": "料理、菜肴、做饭",
+    "collocation": "料理を作る（做饭）",
+    "example": "休みの日に新しい料理にチャレンジするのが楽しい。",
+    "exampleZh": "休息日挑战做新菜挺有意思的。"
+  },
+  {
+    "rank": 405,
+    "word": "量",
+    "reading": "りょう · ryō",
+    "pos": "名词",
+    "meaning": "量、分量",
+    "collocation": "量がちょうどいい（分量刚好）",
+    "example": "この定食、安くて量もたっぷりで大満足！",
+    "exampleZh": "这份套餐既便宜分量又足，超满意！"
+  },
+  {
+    "rank": 406,
+    "word": "件",
+    "reading": "けん · ken",
+    "pos": "名词",
+    "meaning": "事情、那件事；件（量词）",
+    "collocation": "例の件（之前说的那件事）",
+    "example": "メールが五十件も溜まってて読むのが大変。",
+    "exampleZh": "邮件攒了五十封，看都看不过来。"
+  },
+  {
+    "rank": 407,
+    "word": "名",
+    "reading": "な / めい · na / mei",
+    "pos": "名词",
+    "meaning": "名字；名（人数量词）",
+    "collocation": "有名（有名）",
+    "example": "予約した山田ですが、二名でお願いできますか？",
+    "exampleZh": "我是预约的山田，请问两位有位子吗？"
+  },
+  {
+    "rank": 408,
+    "word": "記録",
+    "reading": "きろく · kiroku",
+    "pos": "名词",
+    "meaning": "记录、纪录",
+    "collocation": "自己ベストを記録する（创下个人最佳）",
+    "example": "アプリで毎日の歩数を記録してるんだ。",
+    "exampleZh": "我在用 App 记录每天的步数。"
+  },
+  {
+    "rank": 409,
+    "word": "花",
+    "reading": "はな · hana",
+    "pos": "名词",
+    "meaning": "花、鲜花",
+    "collocation": "花を飾る（插花/摆花）",
+    "example": "帰りにきれいなお花を買って帰ろうかな。",
+    "exampleZh": "回去的时候买束好看的花带回家吧。"
+  },
+  {
+    "rank": 410,
+    "word": "責任",
+    "reading": "せきにん · sekinin",
+    "pos": "名词",
+    "meaning": "责任",
+    "collocation": "責任を持つ（负起责任）",
+    "example": "自分が言ったことにはちゃんと責任を持たなきゃね。",
+    "exampleZh": "自己说过的话得好好负责才行啊。"
+  },
+  {
+    "rank": 411,
+    "word": "かも",
+    "reading": "かも · kamo",
+    "pos": "助词",
+    "meaning": "也许、说不定（かもしれない）",
+    "collocation": "そうかもね（说不定呢）",
+    "example": "夕方から雨が降るかもしれないから、折り畳み傘持っていこう。",
+    "exampleZh": "傍晚可能会下雨，带把折叠伞吧。"
+  },
+  {
+    "rank": 412,
+    "word": "村",
+    "reading": "むら · mura",
+    "pos": "名词",
+    "meaning": "村子、乡村",
+    "collocation": "小さな村（小村子）",
+    "example": "夏休みに自然豊かな村へ遊びに行ってきた。",
+    "exampleZh": "暑假去了一个自然风光优美的小村子玩。"
+  },
+  {
+    "rank": 413,
+    "word": "設置",
+    "reading": "せっち · setchi",
+    "pos": "名词",
+    "meaning": "设置、安装",
+    "collocation": "Wi-Fiを設置する（安装Wi-Fi）",
+    "example": "リビングに新しいエアコンを設置してもらった。",
+    "exampleZh": "让人在客厅安装了新空调。"
+  },
+  {
+    "rank": 414,
+    "word": "都",
+    "reading": "と / みやこ · to / miyako",
+    "pos": "名词",
+    "meaning": "东京都；古都",
+    "collocation": "東京都内（东京都内）",
+    "example": "都内でおすすめのカフェがあったら教えて！",
+    "exampleZh": "东京都内要是有推荐的咖啡馆请告诉我！"
+  },
+  {
+    "rank": 415,
+    "word": "サッカー",
+    "reading": "サッカー · sakkā",
+    "pos": "名词",
+    "meaning": "足球",
+    "collocation": "サッカーをする（踢足球）",
+    "example": "今夜、テレビでサッカーの代表戦があるよ。",
+    "exampleZh": "今晚电视上有足球国家队比赛哦。"
+  },
+  {
+    "rank": 416,
+    "word": "下",
+    "reading": "した · shita",
+    "pos": "名词",
+    "meaning": "下面、下方；年下",
+    "collocation": "テーブルの下（桌子底下）",
+    "example": "あ、ペンが机の下に落ちちゃった。",
+    "exampleZh": "啊，笔掉到桌子底下了。"
+  },
+  {
+    "rank": 417,
+    "word": "新しい",
+    "reading": "あたらしい · atarashii",
+    "pos": "形容词",
+    "meaning": "新的",
+    "collocation": "新しい靴（新鞋）",
+    "example": "新しい靴を下ろした日は、なんだか気分が上がるね。",
+    "exampleZh": "穿上新鞋的那天，心情莫名会变好呢。"
+  },
+  {
+    "rank": 418,
+    "word": "理由",
+    "reading": "りゆう · riyū",
+    "pos": "名词",
+    "meaning": "理由、原因",
+    "collocation": "理由を聞く（问原因）",
+    "example": "特に理由はないんだけど、なんとなく海が見たくなった。",
+    "exampleZh": "也没啥特别的原因，就是莫名想看海了。"
+  },
+  {
+    "rank": 419,
+    "word": "男子",
+    "reading": "だんし · danshi",
+    "pos": "名词",
+    "meaning": "男生、男子",
+    "collocation": "草食系男子（草食系男生）",
+    "example": "うちのクラスの男子、みんなすごく仲がいいんだ。",
+    "exampleZh": "我们班的男生大家关系都特别好。"
+  },
+  {
+    "rank": 420,
+    "word": "課題",
+    "reading": "かだい · kadai",
+    "pos": "名词",
+    "meaning": "课题、作业、难题",
+    "collocation": "課題を提出する（交作业）",
+    "example": "週末までに大学の課題を終わらせなきゃ。",
+    "exampleZh": "周末前必须把大学的作业写完才行。"
+  },
+  {
+    "rank": 421,
+    "word": "もらう",
+    "reading": "もらう · morau",
+    "pos": "动词",
+    "meaning": "得到、收到；请别人做……",
+    "collocation": "プレゼントをもらう（收到礼物）",
+    "example": "友達の誕生日に、お返しのお菓子をもらった。",
+    "exampleZh": "朋友生日时，收到了他回赠的小点心。"
+  },
+  {
+    "rank": 422,
+    "word": "運営",
+    "reading": "うんえい · un'ei",
+    "pos": "名词",
+    "meaning": "运营、管理",
+    "collocation": "サイトを運営する（运营网站）",
+    "example": "学園祭の実行委員としてイベントの運営を頑張った。",
+    "exampleZh": "作为学园祭执行委员，努力做好了活动的运营工作。"
+  },
+  {
+    "rank": 423,
+    "word": "開始",
+    "reading": "かいし · kaishi",
+    "pos": "名词",
+    "meaning": "开始",
+    "collocation": "発売開始（开始发售）",
+    "example": "コンサートのチケット、今日の十時から発売開始だよ！",
+    "exampleZh": "演唱会门票今天十点开始发售哦！"
+  },
+  {
+    "rank": 424,
+    "word": "意見",
+    "reading": "いけん · iken",
+    "pos": "名词",
+    "meaning": "意见、看法",
+    "collocation": "意見を交換する（交换意见）",
+    "example": "遠慮しないで、正直な意見を聞かせてほしいな。",
+    "exampleZh": "别客气，想听听你坦率的意见。"
+  },
+  {
+    "rank": 425,
+    "word": "作業",
+    "reading": "さぎょう · sagiyō",
+    "pos": "名词",
+    "meaning": "作业、干活、操作",
+    "collocation": "作業を進める（推进工作）",
+    "example": "カフェでパソコンを開いて作業するのが捗るんだよね。",
+    "exampleZh": "在咖啡馆打开电脑干活效率特别高呢。"
+  },
+  {
+    "rank": 426,
+    "word": "検討",
+    "reading": "けんとう · kentō",
+    "pos": "名词",
+    "meaning": "考虑、探讨、研究",
+    "collocation": "前向きに検討する（积极考虑）",
+    "example": "いい条件なので、前向きに検討してみます。",
+    "exampleZh": "条件很不错，我会积极考虑的。"
+  },
+  {
+    "rank": 427,
+    "word": "注目",
+    "reading": "ちゅうもく · chūmoku",
+    "pos": "名词",
+    "meaning": "关注、注目",
+    "collocation": "注目を集める（备受关注）",
+    "example": "この新人俳優、最近すごく注目を集めてるよね。",
+    "exampleZh": "这位新人演员最近非常受关注呢。"
+  },
+  {
+    "rank": 428,
+    "word": "貿易",
+    "reading": "ぼうえき · bōeki",
+    "pos": "名词",
+    "meaning": "贸易",
+    "collocation": "貿易会社（贸易公司）",
+    "example": "大学で経済や貿易について勉強している。",
+    "exampleZh": "我在大学里学习经济和贸易相关知识。"
+  },
+  {
+    "rank": 429,
+    "word": "取材",
+    "reading": "しゅざい · shuzai",
+    "pos": "名词",
+    "meaning": "采访、取材",
+    "collocation": "テレビの取材（电视采访）",
+    "example": "近所の人気ラーメン屋にテレビの取材が来てたよ。",
+    "exampleZh": "附近那家网红拉面店来了电视台采访呢。"
+  },
+  {
+    "rank": 430,
+    "word": "発生",
+    "reading": "はっせい · hassei",
+    "pos": "名词",
+    "meaning": "发生、产生",
+    "collocation": "トラブルが発生する（发生故障/麻烦）",
+    "example": "電車でトラブルが発生して、しばらく止まってるみたい。",
+    "exampleZh": "电车好像出了点故障，暂时停运了。"
+  },
+  {
+    "rank": 431,
+    "word": "知事",
+    "reading": "ちじ · chiji",
+    "pos": "名词",
+    "meaning": "知事（相当于省长/市长）",
+    "collocation": "東京都知事（东京都知事）",
+    "example": "知事の会見で新しい観光キャンペーンが発表された。",
+    "exampleZh": "知事在记者会上发布了新的旅游推广活动。"
+  },
+  {
+    "rank": 432,
+    "word": "中日",
+    "reading": "ちゅうにち · chūnichi",
+    "pos": "名词",
+    "meaning": "日中（中日）；日本中部",
+    "collocation": "中日友好（中日友好）",
+    "example": "名古屋に行くと、やっぱり中日ドラゴンズの話題が多いね。",
+    "exampleZh": "去到名古屋，果然大家聊得最多的还是中日龙队呢。"
+  },
+  {
+    "rank": 433,
+    "word": "割",
+    "reading": "わり · wari",
+    "pos": "名词/后缀",
+    "meaning": "……成（十分之……）；划算",
+    "collocation": "三割引き（打七折）",
+    "example": "夜のスーパーはお弁当が三割引きになるから嬉しい。",
+    "exampleZh": "晚上的超市便当会打七折，真开心。"
+  },
+  {
+    "rank": 434,
+    "word": "出身",
+    "reading": "しゅっしん · shusshin",
+    "pos": "名词",
+    "meaning": "出身、老家",
+    "collocation": "ご出身はどちらですか？（您老家是哪里？）",
+    "example": "「ご出身は？」「大阪出身です！」",
+    "exampleZh": "“您是哪里人？”“我是大阪人！”"
+  },
+  {
+    "rank": 435,
+    "word": "方針",
+    "reading": "ほうしん · hōshin",
+    "pos": "名词",
+    "meaning": "方针、方向",
+    "collocation": "今後の方針（今后的方针）",
+    "example": "チーム全体でこれからの方針を話し合った。",
+    "exampleZh": "整个团队一起讨论了今后的方向。"
+  },
+  {
+    "rank": 436,
+    "word": "比",
+    "reading": "ひ · hi",
+    "pos": "名词",
+    "meaning": "比例、比值；相比",
+    "collocation": "前年比（与去年相比）",
+    "example": "去年比で売上が二割もアップしたらしい。",
+    "exampleZh": "听说销售额比去年上涨了两成。"
+  },
+  {
+    "rank": 437,
+    "word": "健康",
+    "reading": "けんこう · kenkō",
+    "pos": "形容动词/名词",
+    "meaning": "健康",
+    "collocation": "健康にいい（对健康有益）",
+    "example": "やっぱり健康が一番の財産だよね。",
+    "exampleZh": "果然健康才是最宝贵的财富啊。"
+  },
+  {
+    "rank": 438,
+    "word": "展示",
+    "reading": "てんじ · tenji",
+    "pos": "名词",
+    "meaning": "展示、展览",
+    "collocation": "展示会に行く（去逛展览会）",
+    "example": "デパートで北海道の物産展と写真展示をやっていた。",
+    "exampleZh": "百货商场里正在办北海道特产展和摄影展。"
+  },
+  {
+    "rank": 439,
+    "word": "医療",
+    "reading": "いりょう · iryō",
+    "pos": "名词",
+    "meaning": "医疗",
+    "collocation": "医療ドラマ（医疗剧）",
+    "example": "最新の医療ドラマ、キャストが豪華で面白いよ。",
+    "exampleZh": "最新的医疗剧阵容豪华，很好看哦。"
+  },
+  {
+    "rank": 440,
+    "word": "目標",
+    "reading": "もくひょう · mokuhyō",
+    "pos": "名词",
+    "meaning": "目标",
+    "collocation": "目標を達成する（实现目标）",
+    "example": "今年の目標は毎日日本語を十五分勉強すること！",
+    "exampleZh": "今年的目标是每天学十五分钟日语！"
+  },
+  {
+    "rank": 441,
+    "word": "評価",
+    "reading": "ひょうか · hyōka",
+    "pos": "名词",
+    "meaning": "评价、评分",
+    "collocation": "評価が高い（评价高）",
+    "example": "ネットで評価が高かったお店に行ってみよう。",
+    "exampleZh": "去试试网上评价很高的那家店吧。"
+  },
+  {
+    "rank": 442,
+    "word": "その後",
+    "reading": "そのご · sonogo",
+    "pos": "名词/副词",
+    "meaning": "那之后、后来",
+    "collocation": "その後どう？（后来怎么样？）",
+    "example": "この間話してた面接、その後どうなった？",
+    "exampleZh": "前几天聊的那个面试，后来怎么样了？"
+  },
+  {
+    "rank": 443,
+    "word": "児童",
+    "reading": "じどう · jidō",
+    "pos": "名词",
+    "meaning": "儿童、小学生",
+    "collocation": "児童館（儿童活动中心）",
+    "example": "近所の児童館で絵本の読み聞かせがあるみたい。",
+    "exampleZh": "附近的儿童活动中心好像有绘本朗读会。"
+  },
+  {
+    "rank": 444,
+    "word": "効果",
+    "reading": "こうか · kōka",
+    "pos": "名词",
+    "meaning": "效果",
+    "collocation": "効果がある（有效）",
+    "example": "毎日ストレッチを続けたら、腰痛に効果があったよ。",
+    "exampleZh": "每天坚持拉伸后，对缓解腰痛真有效啊。"
+  },
+  {
+    "rank": 445,
+    "word": "高齢",
+    "reading": "こうれい · kōrei",
+    "pos": "名词",
+    "meaning": "高龄、年迈",
+    "collocation": "高齢化社会（老龄化社会）",
+    "example": "最近は元気な高齢者の方が本当に多いよね。",
+    "exampleZh": "最近精神矍铄的老年人真的好多呢。"
+  },
+  {
+    "rank": 446,
+    "word": "期間",
+    "reading": "きかん · kikan",
+    "pos": "名词",
+    "meaning": "期间、期限",
+    "collocation": "期間限定（限时/季节限定）",
+    "example": "スタバの期間限定フラペチーノ、もう飲んだ？",
+    "exampleZh": "星巴克的季节限定星冰乐，你喝过了吗？"
+  },
+  {
+    "rank": 447,
+    "word": "案",
+    "reading": "あん · an",
+    "pos": "名词",
+    "meaning": "方案、主意、提案",
+    "collocation": "いい案（好主意）",
+    "example": "週末のキャンプ案、みんな賛成してくれたよ！",
+    "exampleZh": "周末去露营的提案，大家都赞成了！"
+  },
+  {
+    "rank": 448,
+    "word": "館",
+    "reading": "かん · kan",
+    "pos": "后缀",
+    "meaning": "馆（美术馆、图书馆等）",
+    "collocation": "映画館（电影院）",
+    "example": "久しぶりに映画館の大きいスクリーンで見たいな。",
+    "exampleZh": "好久没去电影院看大银幕了，好想去啊。"
+  },
+  {
+    "rank": 449,
+    "word": "復興",
+    "reading": "ふっこう · fukkō",
+    "pos": "名词",
+    "meaning": "复兴、重建",
+    "collocation": "復興支援（重建支援）",
+    "example": "地元の特産品を買うのも立派な復興支援になるね。",
+    "exampleZh": "购买当地特产也是一种很棒的重建支援呢。"
+  },
+  {
+    "rank": 450,
+    "word": "気持ち",
+    "reading": "きもち · kimochi",
+    "pos": "名词",
+    "meaning": "心情、感受",
+    "collocation": "気持ちいい（舒服、畅快）",
+    "example": "朝の風が涼しくて、すごく気持ちいいね！",
+    "exampleZh": "早上的风凉飕飕的，太舒服了！"
+  },
+  {
+    "rank": 451,
+    "word": "以降",
+    "reading": "いこう · ikō",
+    "pos": "名词",
+    "meaning": "……以后、……之后",
+    "collocation": "来週以降（下周以后）",
+    "example": "今週は忙しいけど、来週以降ならいつでも空いてるよ。",
+    "exampleZh": "这周比较忙，下周以后随时都有空哦。"
+  },
+  {
+    "rank": 452,
+    "word": "現場",
+    "reading": "げんば · genba",
+    "pos": "名词",
+    "meaning": "现场",
+    "collocation": "現場に向かう（赶往现场）",
+    "example": "やっぱりライブは現場で聴くのが一番だね。",
+    "exampleZh": "果然演唱会还是得去现场听才带劲。"
+  },
+  {
+    "rank": 453,
+    "word": "金融",
+    "reading": "きんゆう · kin'yū",
+    "pos": "名词",
+    "meaning": "金融",
+    "collocation": "金融機関（金融机构）",
+    "example": "大学時代の友達が金融関係の仕事に就いたらしい。",
+    "exampleZh": "大学同学好像进了金融行业工作。"
+  },
+  {
+    "rank": 454,
+    "word": "学生",
+    "reading": "がくせい · gakusei",
+    "pos": "名词",
+    "meaning": "学生（主要指大学生）",
+    "collocation": "大学生（大学生）",
+    "example": "学生の頃はよく深夜までファミレスで話したな。",
+    "exampleZh": "当学生的时候经常在家庭餐厅聊到半夜呢。"
+  },
+  {
+    "rank": 455,
+    "word": "持つ",
+    "reading": "もつ · motsu",
+    "pos": "动词",
+    "meaning": "拿、带、拥有",
+    "collocation": "荷物を持つ（拎东西）",
+    "example": "重そうだね、半分持ってあげるよ。",
+    "exampleZh": "看着挺沉的，我帮你拎一半吧。"
+  },
+  {
+    "rank": 456,
+    "word": "活用",
+    "reading": "かつよう · katsuyō",
+    "pos": "名词",
+    "meaning": "灵活运用、活用",
+    "collocation": "SNSを活用する（活用社交平台）",
+    "example": "隙間時間を活用して単語を覚えている。",
+    "exampleZh": "我利用碎片时间背单词。"
+  },
+  {
+    "rank": 457,
+    "word": "ドル",
+    "reading": "ドル · doru",
+    "pos": "名词",
+    "meaning": "美元",
+    "collocation": "百ドル（一百美元）",
+    "example": "海外旅行用に少しドルに両替しておこう。",
+    "exampleZh": "为出国旅游先换一点美元吧。"
+  },
+  {
+    "rank": 458,
+    "word": "人々",
+    "reading": "ひとびと · hitobito",
+    "pos": "名词",
+    "meaning": "人们",
+    "collocation": "街の人々（街上的人们）",
+    "example": "祭りの日は街の人々がみんな笑顔で楽しそうだ。",
+    "exampleZh": "祭典那天街上的人们都笑眯眯的，看起来真开心。"
+  },
+  {
+    "rank": 459,
+    "word": "選手権",
+    "reading": "せんしゅけん · senshuken",
+    "pos": "名词",
+    "meaning": "锦标赛",
+    "collocation": "全国選手権（全国锦标赛）",
+    "example": "夏の高校野球選手権は毎年ドラマがあって感動する。",
+    "exampleZh": "夏季高中棒球锦标赛每年都有好多感人的瞬间。"
+  },
+  {
+    "rank": 460,
+    "word": "企画",
+    "reading": "きかく · kikaku",
+    "pos": "名词",
+    "meaning": "企划、策划",
+    "collocation": "面白い企画（有趣的策划）",
+    "example": "サプライズパーティーの企画をこっそり進めてるんだ。",
+    "exampleZh": "正在悄悄推进惊喜派对的策划呢。"
+  },
+  {
+    "rank": 461,
+    "word": "原発",
+    "reading": "げんぱつ · genpatsu",
+    "pos": "名词",
+    "meaning": "核电站",
+    "collocation": "原発の安全性（核电站安全性）",
+    "example": "ニュースで原発の再稼働について議論されていた。",
+    "exampleZh": "新闻里正在讨论核电站重启的问题。"
+  },
+  {
+    "rank": 462,
+    "word": "リーグ",
+    "reading": "リーグ · rīgu",
+    "pos": "名词",
+    "meaning": "联赛",
+    "collocation": "Jリーグ（日本足球职业联赛）",
+    "example": "週末は地元チームのリーグ戦を応援しに行くよ。",
+    "exampleZh": "周末要去给本地球队的联赛加油助威。"
+  },
+  {
+    "rank": 463,
+    "word": "一緒",
+    "reading": "いっしょ · issho",
+    "pos": "名词/形容动词",
+    "meaning": "一起、相同",
+    "collocation": "一緒に行く（一起去）",
+    "example": "よかったら、お昼ご飯一緒に食べませんか？",
+    "exampleZh": "方便的话，中午一起吃个饭吗？"
+  },
+  {
+    "rank": 464,
+    "word": "反対",
+    "reading": "はんたい · hantai",
+    "pos": "名词",
+    "meaning": "反对；相反",
+    "collocation": "反対方向（反方向）",
+    "example": "あ、逆だ！反対方向の電車に乗っちゃった！",
+    "exampleZh": "糟了，坐反了！坐上反方向的电车了！"
+  },
+  {
+    "rank": 465,
+    "word": "支持",
+    "reading": "しじ · shiji",
+    "pos": "名词",
+    "meaning": "支持、拥护",
+    "collocation": "支持を集める（获得支持）",
+    "example": "若い世代から強い支持を受けているブランドだ。",
+    "exampleZh": "这是一个深受年轻一代力挺的品牌。"
+  },
+  {
+    "rank": 466,
+    "word": "規模",
+    "reading": "きぼ · kibo",
+    "pos": "名词",
+    "meaning": "规模",
+    "collocation": "大規模なセール（大规模促销）",
+    "example": "今年のフェスは去年より規模が大きいらしいよ。",
+    "exampleZh": "听说今年的音乐节规模比去年还大呢。"
+  },
+  {
+    "rank": 467,
+    "word": "西",
+    "reading": "にし · nishi",
+    "pos": "名词",
+    "meaning": "西、西边",
+    "collocation": "西口（西口）",
+    "example": "西の空が真っ赤に染まっててきれいだね。",
+    "exampleZh": "西边的天空被染得通红，真好看。"
+  },
+  {
+    "rank": 468,
+    "word": "放送",
+    "reading": "ほうそう · hōsō",
+    "pos": "名词",
+    "meaning": "广播、播出",
+    "collocation": "生放送（直播）",
+    "example": "このアニメ、毎週日曜日の朝に放送されてるよ。",
+    "exampleZh": "这部动画每周日早上播出哦。"
+  },
+  {
+    "rank": 469,
+    "word": "スタート",
+    "reading": "スタート · sutāto",
+    "pos": "名词",
+    "meaning": "开始、起点",
+    "collocation": "いいスタートを切る（开个好头）",
+    "example": "新生活のスタートに向けて、部屋をきれいに掃除した。",
+    "exampleZh": "为了迎接新生活的开始，把屋子彻底打扫了一遍。"
+  },
+  {
+    "rank": 470,
+    "word": "迎え",
+    "reading": "むかえ · mukae",
+    "pos": "名词",
+    "meaning": "迎接、去接",
+    "collocation": "迎えに行く（去接某人）",
+    "example": "雨がひどいから、駅まで車で迎えに行くよ。",
+    "exampleZh": "雨下太大了，我开车去车站接你吧。"
+  },
+  {
+    "rank": 471,
+    "word": "状態",
+    "reading": "じょうたい · jōtai",
+    "pos": "名词",
+    "meaning": "状态、情况",
+    "collocation": "いい状態（好状态）",
+    "example": "中古だけど、状態がすごくきれいで新品みたいだね。",
+    "exampleZh": "虽然是二手的，但成色好到跟新的一样。"
+  },
+  {
+    "rank": 472,
+    "word": "競技",
+    "reading": "きょうぎ · kyōgi",
+    "pos": "名词",
+    "meaning": "竞技、比赛项目",
+    "collocation": "陸上競技（田径项目）",
+    "example": "今回の大会では新しい競技も追加されたんだって。",
+    "exampleZh": "听说这次比赛还新增了项目呢。"
+  },
+  {
+    "rank": 473,
+    "word": "住宅",
+    "reading": "じゅうたく · jūtaku",
+    "pos": "名词",
+    "meaning": "住宅、住房",
+    "collocation": "住宅街（住宅区）",
+    "example": "駅から少し歩くと、静かな住宅街になる。",
+    "exampleZh": "从车站稍微走几步，就是安静的住宅区了。"
+  },
+  {
+    "rank": 474,
+    "word": "存在",
+    "reading": "そんざい · sonzai",
+    "pos": "名词",
+    "meaning": "存在",
+    "collocation": "大きな存在（重要的存在）",
+    "example": "ペットは家族にとってかけがえのない存在だよね。",
+    "exampleZh": "宠物对家人来说真是无可替代的存在啊。"
+  },
+  {
+    "rank": 475,
+    "word": "増加",
+    "reading": "ぞうか · zōka",
+    "pos": "名词",
+    "meaning": "增加",
+    "collocation": "利用者が増加する（用户增加）",
+    "example": "最近、キャッシュレス決済を使う人が増加している。",
+    "exampleZh": "最近使用无现金支付的人越来越多了。"
+  },
+  {
+    "rank": 476,
+    "word": "面",
+    "reading": "めん · men",
+    "pos": "名词",
+    "meaning": "面、方面、脸面",
+    "collocation": "いい面（好的一面）",
+    "example": "仕事面でもプライベート面でも充実してるね。",
+    "exampleZh": "无论工作方面还是生活方面都很充实呢。"
+  },
+  {
+    "rank": 477,
+    "word": "出し",
+    "reading": "だし · dashi",
+    "pos": "名词/后缀",
+    "meaning": "拿出（出す连用形）；高汤",
+    "collocation": "引き出し（抽屉）",
+    "example": "かつお節で丁寧にとっただしは香りが違うね。",
+    "exampleZh": "用木鱼花细心熬出来的高汤，香味就是不一样。"
+  },
+  {
+    "rank": 478,
+    "word": "特に",
+    "reading": "とくに · toku ni",
+    "pos": "副词",
+    "meaning": "特别、尤其",
+    "collocation": "特に予定はない（没什么特别安排）",
+    "example": "「何か苦手な食べ物ある？」「特にないよ、なんでも食べる！」",
+    "exampleZh": "“有什么忌口吗？”“没啥特别的，啥都吃！”"
+  },
+  {
+    "rank": 479,
+    "word": "戦争",
+    "reading": "せんそう · sensō",
+    "pos": "名词",
+    "meaning": "战争",
+    "collocation": "戦争映画（战争电影）",
+    "example": "歴史の授業で昔の戦争について学んだ。",
+    "exampleZh": "在历史课上学了关于过去战争的历史。"
+  },
+  {
+    "rank": 480,
+    "word": "科学",
+    "reading": "かがく · kagaku",
+    "pos": "名词",
+    "meaning": "科学",
+    "collocation": "科学博物館（科学博物馆）",
+    "example": "子どもと一緒に科学博物館のプラネタリウムに行った。",
+    "exampleZh": "和孩子一起去了科学博物馆的天象馆。"
+  },
+  {
+    "rank": 481,
+    "word": "職員",
+    "reading": "しょくいん · shokuin",
+    "pos": "名词",
+    "meaning": "职员、工作人员",
+    "collocation": "市役所の職員（市政府工作人员）",
+    "example": "図書館の職員さんが丁寧に本を探してくれた。",
+    "exampleZh": "图书馆的工作人员热心地帮我找到了书。"
+  },
+  {
+    "rank": 482,
+    "word": "しまう",
+    "reading": "しまう · shimau",
+    "pos": "动词",
+    "meaning": "放好、收起来；……完/不小心（〜てしまう）",
+    "collocation": "片付けてしまう（收拾好）",
+    "example": "ついつい夜更かしして、昼まで寝てしまった。",
+    "exampleZh": "一不小心熬了夜，结果睡到了中午。"
+  },
+  {
+    "rank": 483,
+    "word": "登場",
+    "reading": "とうじょう · tōjō",
+    "pos": "名词",
+    "meaning": "登场、出现",
+    "collocation": "新キャラが登場する（新角色登场）",
+    "example": "季節限定のメニューが今週から登場するよ！",
+    "exampleZh": "季节限定菜品这周起就要登场了！"
+  },
+  {
+    "rank": 484,
+    "word": "すれ",
+    "reading": "すれ · sure",
+    "pos": "动词",
+    "meaning": "如果做……（する的假定形）；擦肩",
+    "collocation": "そうすれば（那样的话）",
+    "example": "もう少し練習すれば、きっと上手になるよ。",
+    "exampleZh": "只要再多练练，肯定会变厉害的。"
+  },
+  {
+    "rank": 485,
+    "word": "杯",
+    "reading": "はい / さかずき · hai / sakazuki",
+    "pos": "量词/名词",
+    "meaning": "杯（量词）",
+    "collocation": "もう一杯（再来一杯）",
+    "example": "とりあえず、生ビールを一杯お願いします！",
+    "exampleZh": "先来一杯生啤！"
+  },
+  {
+    "rank": 486,
+    "word": "朝",
+    "reading": "あさ · asa",
+    "pos": "名词",
+    "meaning": "早上、早晨",
+    "collocation": "朝ごはん（早饭）",
+    "example": "朝はやっぱりパンよりご飯派だなあ。",
+    "exampleZh": "早上果然还是比起面包更喜欢吃米饭啊。"
+  },
+  {
+    "rank": 487,
+    "word": "メンバー",
+    "reading": "メンバー · menbā",
+    "pos": "名词",
+    "meaning": "成员",
+    "collocation": "いつものメンバー（老搭档/老成员们）",
+    "example": "金曜日はいつものメンバーで飲みに行く予定。",
+    "exampleZh": "周五打算和老朋友们一起去喝一杯。"
+  },
+  {
+    "rank": 488,
+    "word": "ごろ",
+    "reading": "ごろ · goro",
+    "pos": "后缀",
+    "meaning": "……左右（时间点）",
+    "collocation": "三時ごろ（三点左右）",
+    "example": "今日の夕方五時ごろに迎えに行くね。",
+    "exampleZh": "今天傍晚五点左右我去接你哦。"
+  },
+  {
+    "rank": 489,
+    "word": "別",
+    "reading": "べつ · betsu",
+    "pos": "名词/形容动词",
+    "meaning": "另外的、别的；分开",
+    "collocation": "別々に払う（AA制/分开付）",
+    "example": "お会計は別々でお願いできますか？",
+    "exampleZh": "请问可以分开结账吗？"
+  },
+  {
+    "rank": 490,
+    "word": "工場",
+    "reading": "こうじょう · kōjō",
+    "pos": "名词",
+    "meaning": "工厂",
+    "collocation": "工場見学（参观工厂）",
+    "example": "週末にお菓子の工場見学に行ってきたんだ。",
+    "exampleZh": "周末去参观了点心工厂。"
+  },
+  {
+    "rank": 491,
+    "word": "良い",
+    "reading": "いい / よい · ii / yoi",
+    "pos": "形容词",
+    "meaning": "好、优秀",
+    "collocation": "仲が良い（关系好）",
+    "example": "あの二人は本当に仲が良いよね。",
+    "exampleZh": "那两个人关系真的好好啊。"
+  },
+  {
+    "rank": 492,
+    "word": "生まれ",
+    "reading": "うまれ · umare",
+    "pos": "名词",
+    "meaning": "出生、出身",
+    "collocation": "東京生まれ（东京出生）",
+    "example": "実は私、北海道生まれの東京育ちなんだ。",
+    "exampleZh": "其实我是北海道出生、东京长大的。"
+  },
+  {
+    "rank": 493,
+    "word": "改革",
+    "reading": "かいかく · kaikaku",
+    "pos": "名词",
+    "meaning": "改革",
+    "collocation": "働き方改革（工作方式改革）",
+    "example": "働き方改革のおかげで、残業がだいぶ減ったよ。",
+    "exampleZh": "托工作方式改革的福，加班少多了。"
+  },
+  {
+    "rank": 494,
+    "word": "自身",
+    "reading": "じしん · jishin",
+    "pos": "名词",
+    "meaning": "自身、自己",
+    "collocation": "自分自身（自己本身）",
+    "example": "他人と比べるより、昨日の自分自身と比べよう。",
+    "exampleZh": "与其跟别人比，不如和昨天的自己比吧。"
+  },
+  {
+    "rank": 495,
+    "word": "しか",
+    "reading": "しか · shika",
+    "pos": "助词",
+    "meaning": "只、仅仅（后接否定）",
+    "collocation": "〜しかない（只有……）",
+    "example": "財布に千円しか入ってなかった！",
+    "exampleZh": "钱包里居然只剩一千日元了！"
+  },
+  {
+    "rank": 496,
+    "word": "データ",
+    "reading": "データ · dēta",
+    "pos": "名词",
+    "meaning": "数据、资料",
+    "collocation": "データを送る（发数据/发资料）",
+    "example": "さっきの会議のデータ、メールで送っておいたよ。",
+    "exampleZh": "刚才会议的资料我发到你邮箱了。"
+  },
+  {
+    "rank": 497,
+    "word": "地震",
+    "reading": "じしん · jishin",
+    "pos": "名词",
+    "meaning": "地震",
+    "collocation": "地震が起きる（发生地震）",
+    "example": "さっきちょっと地震あったよね？大丈夫だった？",
+    "exampleZh": "刚才是不是有点地震？你还好吧？"
+  },
+  {
+    "rank": 498,
+    "word": "活躍",
+    "reading": "かつやく · katsuyaku",
+    "pos": "名词",
+    "meaning": "活跃、大显身手",
+    "collocation": "大活躍する（大显身手）",
+    "example": "新入社員なのに、もう現場で大活躍してるんだって。",
+    "exampleZh": "虽然是新员工，听说已经在业务一线大显身手了。"
+  },
+  {
+    "rank": 499,
+    "word": "表明",
+    "reading": "ひょうめい · hyōmei",
+    "pos": "名词",
+    "meaning": "表明、表态",
+    "collocation": "辞意を表明する（表明辞意）",
+    "example": "会議で自分の考えをはっきり表明した。",
+    "exampleZh": "在会议上明确表达了自己的想法。"
+  },
+  {
+    "rank": 500,
+    "word": "強調",
+    "reading": "きょうちょう · kyōchō",
+    "pos": "名词",
+    "meaning": "强调",
+    "collocation": "ポイントを強調する（强调重点）",
+    "example": "店長は笑顔での接客が一番大切だと強調していた。",
+    "exampleZh": "店长一直强调微笑服务才是最重要的。"
+  }
+];
+    const STORAGE_KEY = 'jp_freq_500_twoscreen_v1';
+    const wordMap = new Map(RAW_WORDS.map(w => [w.rank, w]));
+
+    function getLocalDateStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    let state = {
+      view: 'home',           // 'home' | 'study' | 'records' | 'all'
+      studyMode: 'new',       // 'new' | 'review'
+      dayNumber: 1,
+      lastDate: getLocalDateStr(),
+      nextNewRank: 1,
+      sessionQueue: [],       // active ranks in current study screen
+      sessionDone: 0,
+      todayTouched: [],
+      todayMastered: [],
+      todayMisses: {},
+      totalMisses: {},
+      masteredRanks: [],
+      dailyLogs: [],
+      history: [],
+      blindMode: false,
+      recScope: 'today',
+      recFilter: 'all',
+      allRange: 'all',
+      allQuery: ''
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.dayNumber === 'number') {
+            state = { ...state, ...parsed, view: 'home', history: [] };
+            const today = getLocalDateStr();
+            if (state.lastDate && state.lastDate !== today && state.todayTouched.length > 0) {
+              advanceToNextDay(false);
+            }
+            return;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function archiveCurrentDay() {
+      if (state.todayTouched.length === 0) return;
+      const missedEntries = Object.entries(state.todayMisses)
+        .filter(([, c]) => c > 0)
+        .sort((a, b) => b[1] - a[1])
+        .map(([r, c]) => ({ rank: Number(r), misses: c }));
+      state.dailyLogs = state.dailyLogs || [];
+      state.dailyLogs.unshift({
+        dayNumber: state.dayNumber,
+        date: state.lastDate || getLocalDateStr(),
+        touchedCount: state.todayTouched.length,
+        masteredCount: state.todayMastered.length,
+        totalMissEvents: Object.values(state.todayMisses).reduce((a, b) => a + b, 0),
+        missedWords: missedEntries
+      });
+    }
+
+    function advanceToNextDay(switchHome = true) {
+      archiveCurrentDay();
+      state.dayNumber += 1;
+      state.lastDate = getLocalDateStr();
+      state.todayTouched = [];
+      state.todayMastered = [];
+      state.todayMisses = {};
+      state.history = [];
+      state.sessionQueue = [];
+      state.sessionDone = 0;
+      if (switchHome) state.view = 'home';
+      saveState();
+    }
+
+    function getTop30PercentMissedRanks() {
+      const missed = Object.entries(state.totalMisses)
+        .map(([r, cnt]) => ({ rank: Number(r), cnt }))
+        .filter(x => x.cnt > 0)
+        .sort((a, b) => b.cnt - a.cnt || a.rank - b.rank);
+      if (missed.length === 0) return [];
+      const count = Math.min(30, Math.max(1, Math.ceil(missed.length * 0.30)));
+      return missed.slice(0, count).map(x => x.rank);
+    }
+
+    function startNewWordsStudy() {
+      state.studyMode = 'new';
+      state.sessionDone = 0;
+      state.history = [];
+      const q = [];
+      let ptr = state.nextNewRank;
+      while (ptr <= RAW_WORDS.length && q.length < 40) {
+        q.push(ptr);
+        ptr++;
+      }
+      state.sessionQueue = q;
+      state.view = 'study';
+      saveState();
+      renderView();
+    }
+
+    function startReviewOldStudy() {
+      const reviewRanks = getTop30PercentMissedRanks();
+      state.studyMode = 'review';
+      state.sessionDone = 0;
+      state.history = [];
+      state.sessionQueue = reviewRanks;
+      state.view = 'study';
+      saveState();
+      renderView();
+    }
+
+    function jumpToWordStudy(rank) {
+      state.studyMode = (state.totalMisses[rank] || 0) > 0 ? 'review' : 'new';
+      state.sessionDone = 0;
+      state.history = [];
+      state.sessionQueue = [rank];
+      state.view = 'study';
+      saveState();
+      renderView();
+    }
+
+    // View Router
+    const viewHome = document.getElementById('view-home');
+    const viewStudy = document.getElementById('view-study');
+    const viewRecords = document.getElementById('view-records');
+    const viewAll = document.getElementById('view-all');
+
+    function renderView() {
+      viewHome.classList.toggle('hidden', state.view !== 'home');
+      viewStudy.classList.toggle('hidden', state.view !== 'study');
+      viewRecords.classList.toggle('hidden', state.view !== 'records');
+      viewAll.classList.toggle('hidden', state.view !== 'all');
+
+      if (state.view === 'home') renderHome();
+      else if (state.view === 'study') renderStudy();
+      else if (state.view === 'records') renderRecords();
+      else if (state.view === 'all') renderAll500();
+      window.scrollTo({ top: 0 });
+    }
+
+    // ================= Render Home =================
+    function renderHome() {
+      const totalMastered = state.masteredRanks.length;
+      const missedList = getTop30PercentMissedRanks();
+      const totalMissedCount = Object.values(state.totalMisses).filter(c => c > 0).length;
+
+      document.getElementById('home-day-subtitle').textContent = `第 ${state.dayNumber} 天 · 按自己的节奏每天学一点`;
+      document.getElementById('home-total-mastered').textContent = totalMastered;
+      document.getElementById('home-today-mastered').textContent = state.todayMastered.length;
+      document.getElementById('home-missed-count').textContent = totalMissedCount;
+
+      const pct = Math.min(100, Math.round((totalMastered / RAW_WORDS.length) * 100));
+      document.getElementById('home-progress-fill').style.width = `${pct}%`;
+
+      const badgeNew = document.getElementById('badge-new-next');
+      badgeNew.textContent = state.nextNewRank <= RAW_WORDS.length ? `从 #${state.nextNewRank} 继续` : '500 词已学完';
+
+      const badgeReview = document.getElementById('badge-review-count');
+      const descReview = document.getElementById('desc-review');
+      if (missedList.length > 0) {
+        badgeReview.textContent = `待复习 ${missedList.length} 词`;
+        badgeReview.className = 'text-xs font-semibold text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full';
+        descReview.textContent = `从 ${totalMissedCount} 个历史不会词中抽取最生疏前 30%`;
+      } else {
+        badgeReview.textContent = '暂无旧词';
+        badgeReview.className = 'text-xs font-semibold text-stone-500 bg-stone-100 px-2.5 py-1 rounded-full';
+        descReview.textContent = '目前没有不会过的词，可以先去学新词';
+      }
+
+      document.getElementById('badge-records-count').textContent = `今日 ${state.todayTouched.length} 词`;
+    }
+
+    // ================= Render Study =================
+    const activeCard = document.getElementById('active-card');
+    const completeCard = document.getElementById('complete-card');
+    const stackCard1 = document.getElementById('stack-card-1');
+    const stackCard2 = document.getElementById('stack-card-2');
+    const actionBar = document.getElementById('action-bar');
+    const stampKnown = document.getElementById('stamp-known');
+    const stampUnknown = document.getElementById('stamp-unknown');
+    const elDetails = document.getElementById('card-details');
+    const btnBlindToggle = document.getElementById('btn-blind-toggle');
+    const blindDot = document.getElementById('blind-dot');
+
+    let isRevealed = false;
+    let isAnimating = false;
+
+    function speakJapanese(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ja-JP';
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function updateBlindUI() {
+      if (state.blindMode) {
+        blindDot.classList.remove('bg-stone-300');
+        blindDot.classList.add('bg-amber-500');
+        btnBlindToggle.classList.add('border-amber-300', 'bg-amber-50/70', 'text-amber-900');
+      } else {
+        blindDot.classList.add('bg-stone-300');
+        blindDot.classList.remove('bg-amber-500');
+        btnBlindToggle.classList.remove('border-amber-300', 'bg-amber-50/70', 'text-amber-900');
+      }
+      if (state.blindMode && !isRevealed) {
+        elDetails.classList.add('blur-reveal');
+        elDetails.classList.remove('revealed');
+      } else {
+        elDetails.classList.remove('blur-reveal', 'revealed');
+      }
+    }
+
+    function renderStudy() {
+      const modeTitle = document.getElementById('study-mode-title');
+      const phaseBadge = document.getElementById('card-phase-badge');
+      if (state.studyMode === 'review') {
+        modeTitle.textContent = '复习之前的旧词';
+        phaseBadge.textContent = '旧词复习';
+        phaseBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200';
+      } else {
+        modeTitle.textContent = '新词汇记忆';
+        phaseBadge.textContent = '新词学习';
+        phaseBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+      }
+
+      const totalTodayMiss = Object.values(state.todayMisses).reduce((a, b) => a + b, 0);
+      document.getElementById('stat-session-done').textContent = state.sessionDone;
+      document.getElementById('stat-session-left').textContent = state.sessionQueue.length;
+      document.getElementById('stat-today-misses').textContent = totalTodayMiss;
+
+      const denom = state.sessionDone + state.sessionQueue.length;
+      const pct = denom > 0 ? Math.round((state.sessionDone / denom) * 100) : 100;
+      document.getElementById('study-progress-fill').style.width = `${pct}%`;
+      document.getElementById('btn-undo').disabled = state.history.length === 0;
+
+      if (state.sessionQueue.length === 0) {
+        activeCard.classList.add('hidden');
+        stackCard1.classList.add('hidden');
+        stackCard2.classList.add('hidden');
+        actionBar.classList.add('hidden');
+        completeCard.classList.remove('hidden');
+
+        const titleEl = document.getElementById('complete-title');
+        const textEl = document.getElementById('complete-summary-text');
+        if (state.studyMode === 'review') {
+          titleEl.textContent = state.sessionDone > 0 ? '旧词复习完成！' : '暂无需要复习的旧词';
+          textEl.textContent = state.sessionDone > 0
+            ? `本轮复习了 ${state.sessionDone} 个生疏词，可以去「每日记录」看看复盘清单，或回主页学新词。`
+            : '你目前没有不会过的历史旧词，回主页开始新词汇记忆吧。';
+        } else {
+          titleEl.textContent = '今天的新词学习已结束！';
+          textEl.textContent = `今天累计掌握 ${state.todayMastered.length} 词，已自动保存进度到 #${state.nextNewRank}。`;
+        }
+        return;
+      }
+
+      activeCard.classList.remove('hidden');
+      completeCard.classList.add('hidden');
+      actionBar.classList.remove('hidden');
+      stackCard1.classList.toggle('hidden', state.sessionQueue.length < 2);
+      stackCard2.classList.toggle('hidden', state.sessionQueue.length < 3);
+
+      const rank = state.sessionQueue[0];
+      const w = wordMap.get(rank);
+      const missCnt = state.studyMode === 'review' ? (state.totalMisses[rank] || 0) : (state.todayMisses[rank] || 0);
+
+      document.getElementById('card-rank').textContent = `#${w.rank}`;
+      document.getElementById('card-pos').textContent = w.pos;
+      const missBadge = document.getElementById('card-miss-badge');
+      if (missCnt > 0) {
+        missBadge.textContent = state.studyMode === 'review' ? `历史不会 ${missCnt} 次` : `不会 ${missCnt} 次`;
+        missBadge.classList.remove('hidden');
+      } else {
+        missBadge.classList.add('hidden');
+      }
+
+      document.getElementById('card-word').textContent = w.word;
+      document.getElementById('card-reading').textContent = w.reading;
+      document.getElementById('card-meaning').textContent = w.meaning;
+      document.getElementById('card-collocation').textContent = w.collocation;
+      document.getElementById('card-example').textContent = w.example;
+      document.getElementById('card-example-zh').textContent = w.exampleZh;
+
+      isRevealed = false;
+      updateBlindUI();
+    }
+
+    function handleSwipeChoice(direction) {
+      if (isAnimating || state.view !== 'study' || state.sessionQueue.length === 0) return;
+      isAnimating = true;
+
+      const rank = state.sessionQueue[0];
+      state.history.push({
+        rank,
+        prevQueue: [...state.sessionQueue],
+        prevDone: state.sessionDone,
+        prevNextNewRank: state.nextNewRank,
+        prevTodayTouched: [...state.todayTouched],
+        prevTodayMastered: [...state.todayMastered],
+        prevMasteredRanks: [...state.masteredRanks],
+        prevTodayMiss: state.todayMisses[rank] || 0,
+        prevTotalMiss: state.totalMisses[rank] || 0
+      });
+      if (state.history.length > 30) state.history.shift();
+
+      const exitX = direction === 'known' ? -420 : 420;
+      const exitRot = direction === 'known' ? -14 : 14;
+      stampKnown.style.opacity = direction === 'known' ? '1' : '0';
+      stampUnknown.style.opacity = direction === 'unknown' ? '1' : '0';
+
+      activeCard.classList.add('animating');
+      activeCard.style.transform = `translateX(${exitX}px) rotate(${exitRot}deg)`;
+      activeCard.style.opacity = '0';
+
+      setTimeout(() => {
+        if (!state.todayTouched.includes(rank)) state.todayTouched.push(rank);
+
+        if (direction === 'known') {
+          state.sessionQueue.shift();
+          state.sessionDone += 1;
+          if (!state.todayMastered.includes(rank)) state.todayMastered.push(rank);
+          if (!state.masteredRanks.includes(rank)) state.masteredRanks.push(rank);
+          if (state.studyMode === 'new' && rank >= state.nextNewRank) {
+            state.nextNewRank = rank + 1;
+          }
+        } else {
+          state.todayMisses[rank] = (state.todayMisses[rank] || 0) + 1;
+          state.totalMisses[rank] = (state.totalMisses[rank] || 0) + 1;
+          state.sessionQueue.shift();
+          const insertIdx = Math.min(state.sessionQueue.length, Math.max(2, Math.floor(Math.random() * 3) + 3));
+          state.sessionQueue.splice(insertIdx, 0, rank);
+        }
+
+        // Top up new words seamlessly if running low in 'new' mode
+        if (state.studyMode === 'new' && state.sessionQueue.length < 10) {
+          let maxInQueue = state.sessionQueue.length > 0 ? Math.max(...state.sessionQueue) : state.nextNewRank - 1;
+          let ptr = Math.max(state.nextNewRank, maxInQueue + 1);
+          while (ptr <= RAW_WORDS.length && state.sessionQueue.length < 25) {
+            if (!state.sessionQueue.includes(ptr)) state.sessionQueue.push(ptr);
+            ptr++;
+          }
+        }
+
+        saveState();
+        activeCard.classList.remove('animating');
+        activeCard.style.transform = '';
+        activeCard.style.opacity = '1';
+        stampKnown.style.opacity = '0';
+        stampUnknown.style.opacity = '0';
+
+        renderStudy();
+        isAnimating = false;
+      }, 240);
+    }
+
+    function undoLast() {
+      if (isAnimating || state.history.length === 0) return;
+      const last = state.history.pop();
+      state.sessionQueue = last.prevQueue;
+      state.sessionDone = last.prevDone;
+      state.nextNewRank = last.prevNextNewRank;
+      state.todayTouched = last.prevTodayTouched;
+      state.todayMastered = last.prevTodayMastered;
+      state.masteredRanks = last.prevMasteredRanks;
+      if (last.prevTodayMiss === 0) delete state.todayMisses[last.rank];
+      else state.todayMisses[last.rank] = last.prevTodayMiss;
+      if (last.prevTotalMiss === 0) delete state.totalMisses[last.rank];
+      else state.totalMisses[last.rank] = last.prevTotalMiss;
+      saveState();
+      renderStudy();
+    }
+
+    // ================= Render Records =================
+    function getSeverityInfo(missCount, prefix = '') {
+      if (missCount >= 3) {
+        return { label: `${prefix}极不熟 · 不会 ${missCount} 次`, badgeClass: 'bg-rose-100 text-rose-800 border-rose-200', barColor: 'bg-rose-500', barPct: 100 };
+      }
+      if (missCount === 2) {
+        return { label: `${prefix}较生疏 · 不会 2 次`, badgeClass: 'bg-amber-100 text-amber-800 border-amber-200', barColor: 'bg-amber-500', barPct: 68 };
+      }
+      if (missCount === 1) {
+        return { label: `${prefix}略生疏 · 不会 1 次`, badgeClass: 'bg-yellow-100 text-yellow-800 border-yellow-200', barColor: 'bg-yellow-500', barPct: 38 };
+      }
+      return { label: '一次过 · 0 次不会', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200', barColor: 'bg-emerald-500', barPct: 10 };
+    }
+
+    function renderRecords() {
+      const todaySet = new Set(state.todayTouched);
+      const todayItems = RAW_WORDS.filter(w => todaySet.has(w.rank)).map(w => ({
+        ...w, missCount: state.todayMisses[w.rank] || 0, mastered: state.todayMastered.includes(w.rank)
+      }));
+      const cumItems = RAW_WORDS.filter(w => (state.totalMisses[w.rank] || 0) > 0).map(w => ({
+        ...w, missCount: state.totalMisses[w.rank] || 0, mastered: state.masteredRanks.includes(w.rank)
+      }));
+
+      document.getElementById('rec-cnt-today').textContent = todayItems.length;
+      document.getElementById('rec-cnt-cum').textContent = cumItems.length;
+      const logs = state.dailyLogs || [];
+      document.getElementById('rec-cnt-days').textContent = logs.length;
+
+      document.querySelectorAll('.rec-scope-btn').forEach(b => {
+        b.className = b.dataset.scope === state.recScope
+          ? 'rec-scope-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-stone-900 shadow-sm transition'
+          : 'rec-scope-btn px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-stone-900 transition';
+      });
+
+      const filterBtns = document.querySelectorAll('.rec-filter-btn');
+      if (state.recScope === 'history') {
+        filterBtns.forEach(b => b.classList.add('hidden'));
+        const listEl = document.getElementById('records-list');
+        if (logs.length === 0) {
+          listEl.innerHTML = `<div class="bg-white border border-stone-200/80 rounded-2xl p-10 text-center text-sm text-stone-400">还没有已存档的往日记录；点右上角「开启下一天」后，今天的学习记录会自动归档到这里。</div>`;
+          return;
+        }
+        listEl.innerHTML = logs.map(log => `
+          <div class="bg-white border border-stone-200/80 rounded-2xl p-4 shadow-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-stone-900 text-white">第 ${log.dayNumber} 天</span>
+                <span class="text-xs text-stone-400">${log.date}</span>
+              </div>
+              <div class="text-xs text-stone-600">
+                过词 <strong class="text-emerald-700">${log.masteredCount}</strong> · 不会 <strong class="text-rose-600">${log.totalMissEvents}</strong> 次
+              </div>
+            </div>
+            ${log.missedWords.length > 0 ? `
+              <div class="mt-3 pt-2.5 border-t border-stone-100 flex flex-wrap gap-1.5">
+                ${log.missedWords.map(mw => {
+                  const w = wordMap.get(mw.rank);
+                  return w ? `<span class="px-2 py-0.5 rounded-lg bg-rose-50 border border-rose-200/70 text-xs font-jp text-rose-800">${w.word} <span class="font-sans text-[10px] text-rose-500">×${mw.misses}</span></span>` : '';
+                }).join('')}
+              </div>
+            ` : '<p class="text-xs text-emerald-700 mt-2">当天词汇全部一次过！</p>'}
+          </div>
+        `).join('');
+        return;
+      }
+      filterBtns.forEach(b => b.classList.remove('hidden'));
+      const base = state.recScope === 'today' ? todayItems : cumItems;
+      base.sort((a, b) => b.missCount - a.missCount || a.rank - b.rank);
+
+      const missedItems = base.filter(i => i.missCount > 0);
+      const onceItems = base.filter(i => i.missCount === 0 && i.mastered);
+
+      document.getElementById('rec-cnt-all').textContent = base.length;
+      document.getElementById('rec-cnt-missed').textContent = missedItems.length;
+      document.getElementById('rec-cnt-once').textContent = onceItems.length;
+
+      document.querySelectorAll('.rec-filter-btn').forEach(b => {
+        b.className = b.dataset.filter === state.recFilter
+          ? 'rec-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-900 text-white transition'
+          : 'rec-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-stone-200 text-stone-600 hover:bg-stone-50 transition';
+      });
+
+      let filtered = base;
+      if (state.recFilter === 'missed') filtered = missedItems;
+      else if (state.recFilter === 'once') filtered = onceItems;
+
+      const listEl = document.getElementById('records-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="bg-white border border-stone-200/80 rounded-2xl p-10 text-center text-sm text-stone-400">暂无符合条件的记录，先回主页开始背词吧。</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const sev = getSeverityInfo(item.missCount, state.recScope === 'cumulative' ? '累计' : '');
+        return `
+          <div class="bg-white border border-stone-200/80 rounded-2xl p-4 shadow-xs">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="flex items-baseline gap-2.5 flex-wrap">
+                <span class="text-xs font-semibold text-stone-400 tabular-nums">#${item.rank}</span>
+                <span class="font-jp text-xl font-bold text-stone-900">${item.word}</span>
+                <span class="text-xs text-stone-500">${item.reading}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 text-stone-600">${item.pos}</span>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${sev.badgeClass}">${sev.label}</span>
+            </div>
+            <p class="text-sm text-stone-800 mt-2 font-medium">${item.meaning}</p>
+            <div class="mt-2 inline-block px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200/60 text-xs font-jp text-amber-950">搭配：${item.collocation}</div>
+            <div class="mt-2 pt-2 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+              <span class="font-jp text-stone-700">${item.example}</span>
+              <span class="text-stone-400">${item.exampleZh}</span>
+            </div>
+            <div class="mt-2.5 w-full h-1 bg-stone-100 rounded-full overflow-hidden">
+              <div class="h-full ${sev.barColor} rounded-full" style="width: ${sev.barPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ================= Render All 500 =================
+    function renderAll500() {
+      const q = (state.allQuery || '').trim().toLowerCase();
+      const list = RAW_WORDS.filter(w => {
+        if (state.allRange === 'unmastered') {
+          if (state.masteredRanks.includes(w.rank)) return false;
+        } else if (state.allRange !== 'all') {
+          const [lo, hi] = state.allRange.split('-').map(Number);
+          if (w.rank < lo || w.rank > hi) return false;
+        }
+        if (q) {
+          return w.word.toLowerCase().includes(q) ||
+            w.reading.toLowerCase().includes(q) ||
+            w.meaning.toLowerCase().includes(q) ||
+            w.collocation.toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      document.getElementById('all-showing-count').textContent = `显示 ${list.length} 词`;
+      const wrap = document.getElementById('all500-table-wrap');
+
+      if (list.length === 0) {
+        wrap.innerHTML = `<div class="p-10 text-center text-sm text-stone-400">没有找到匹配的词汇。</div>`;
+        return;
+      }
+
+      wrap.innerHTML = `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-stone-50 border-b border-stone-200/80 text-[11px] font-semibold text-stone-500">
+                <th class="py-2.5 px-3 w-12">#</th>
+                <th class="py-2.5 px-3">单词 / 读音</th>
+                <th class="py-2.5 px-3 hidden sm:table-cell">词性</th>
+                <th class="py-2.5 px-3">意思 · 固定搭配 · 例句</th>
+                <th class="py-2.5 px-3 text-right">状态 / 抽背</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100 text-xs sm:text-sm">
+              ${list.map(w => {
+                const misses = state.totalMisses[w.rank] || 0;
+                const isMastered = state.masteredRanks.includes(w.rank);
+                let badge = '<span class="px-2 py-0.5 rounded-full text-[11px] bg-stone-100 text-stone-500">未学</span>';
+                if (misses > 0) badge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">不会 ${misses} 次</span>`;
+                else if (isMastered) badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700">已掌握</span>';
+
+                return `
+                  <tr class="hover:bg-stone-50/80 transition">
+                    <td class="py-2.5 px-3 text-xs text-stone-400 tabular-nums align-top">${w.rank}</td>
+                    <td class="py-2.5 px-3 align-top">
+                      <div class="font-jp font-bold text-stone-900 text-sm sm:text-base">${w.word}</div>
+                      <div class="text-[11px] text-stone-400">${w.reading}</div>
+                    </td>
+                    <td class="py-2.5 px-3 hidden sm:table-cell align-top">
+                      <span class="px-2 py-0.5 rounded-full text-[11px] bg-stone-100 text-stone-600">${w.pos}</span>
+                    </td>
+                    <td class="py-2.5 px-3 align-top max-w-xs sm:max-w-lg">
+                      <div class="text-stone-800 font-medium text-xs sm:text-[13px]">${w.meaning}</div>
+                      <div class="text-[11px] text-amber-800 font-jp mt-0.5">${w.collocation}</div>
+                      <div class="text-[11px] text-stone-400 font-jp mt-0.5">${w.example} <span class="font-sans">(${w.exampleZh})</span></div>
+                    </td>
+                    <td class="py-2.5 px-3 text-right align-top whitespace-nowrap">
+                      <div class="flex flex-col items-end gap-1.5">
+                        ${badge}
+                        <button type="button" data-jump-rank="${w.rank}"
+                          class="jump-btn px-2.5 py-0.5 rounded-md text-[11px] font-medium border border-stone-200 text-stone-600 hover:bg-stone-900 hover:text-white transition">
+                          抽背
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // ================= Drag Handling =================
+    let dragStartX = 0, dragStartY = 0, currentDx = 0, isDragging = false;
+
+    activeCard.addEventListener('pointerdown', (e) => {
+      if (isAnimating || e.target.closest('button')) return;
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      currentDx = 0;
+      activeCard.classList.remove('animating');
+      activeCard.setPointerCapture(e.pointerId);
+    });
+
+    activeCard.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 12 && Math.abs(dx) < 12) {
+        isDragging = false;
+        return;
+      }
+      currentDx = dx;
+      activeCard.style.transform = `translateX(${dx}px) rotate(${dx * 0.045}deg)`;
+      const threshold = 90;
+      if (dx < -15) {
+        stampKnown.style.opacity = String(Math.min(1, Math.abs(dx) / threshold));
+        stampUnknown.style.opacity = '0';
+      } else if (dx > 15) {
+        stampUnknown.style.opacity = String(Math.min(1, dx / threshold));
+        stampKnown.style.opacity = '0';
+      } else {
+        stampKnown.style.opacity = '0';
+        stampUnknown.style.opacity = '0';
+      }
+    });
+
+    function endDrag(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      try { activeCard.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (Math.abs(currentDx) < 6 && state.blindMode && !isRevealed) {
+        isRevealed = true;
+        updateBlindUI();
+      }
+      if (currentDx < -85) handleSwipeChoice('known');
+      else if (currentDx > 85) handleSwipeChoice('unknown');
+      else {
+        activeCard.classList.add('animating');
+        activeCard.style.transform = '';
+        stampKnown.style.opacity = '0';
+        stampUnknown.style.opacity = '0';
+      }
+      currentDx = 0;
+    }
+
+    activeCard.addEventListener('pointerup', endDrag);
+    activeCard.addEventListener('pointercancel', endDrag);
+
+    // ================= Wire All Events =================
+    document.getElementById('btn-go-new').addEventListener('click', startNewWordsStudy);
+    document.getElementById('btn-go-review').addEventListener('click', startReviewOldStudy);
+    document.getElementById('btn-go-records').addEventListener('click', () => {
+      state.view = 'records';
+      renderView();
+    });
+    document.getElementById('btn-go-all').addEventListener('click', () => {
+      state.view = 'all';
+      renderView();
+    });
+
+    document.getElementById('btn-study-back').addEventListener('click', () => {
+      state.view = 'home';
+      renderView();
+    });
+    document.getElementById('btn-records-back').addEventListener('click', () => {
+      state.view = 'home';
+      renderView();
+    });
+    document.getElementById('btn-all-back').addEventListener('click', () => {
+      state.view = 'home';
+      renderView();
+    });
+
+    document.getElementById('btn-finish-today').addEventListener('click', () => {
+      state.recScope = 'today';
+      state.view = 'records';
+      saveState();
+      renderView();
+    });
+
+    document.getElementById('btn-complete-to-records').addEventListener('click', () => {
+      state.recScope = 'today';
+      state.view = 'records';
+      renderView();
+    });
+    document.getElementById('btn-complete-to-home').addEventListener('click', () => {
+      state.view = 'home';
+      renderView();
+    });
+
+    document.getElementById('btn-start-next-day').addEventListener('click', () => {
+      advanceToNextDay(true);
+      renderView();
+    });
+
+    document.getElementById('btn-known').addEventListener('click', () => handleSwipeChoice('known'));
+    document.getElementById('btn-unknown').addEventListener('click', () => handleSwipeChoice('unknown'));
+    document.getElementById('btn-undo').addEventListener('click', undoLast);
+
+    document.getElementById('btn-speak-word').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (state.sessionQueue.length > 0) speakJapanese(wordMap.get(state.sessionQueue[0]).word);
+    });
+    document.getElementById('btn-speak-example').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (state.sessionQueue.length > 0) speakJapanese(wordMap.get(state.sessionQueue[0]).example);
+    });
+
+    btnBlindToggle.addEventListener('click', () => {
+      state.blindMode = !state.blindMode;
+      saveState();
+      updateBlindUI();
+    });
+
+    document.querySelectorAll('.rec-scope-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.recScope = btn.dataset.scope;
+        saveState();
+        renderRecords();
+      });
+    });
+
+    document.querySelectorAll('.rec-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.recFilter = btn.dataset.filter;
+        saveState();
+        renderRecords();
+      });
+    });
+
+    document.getElementById('all500-search').addEventListener('input', (e) => {
+      state.allQuery = e.target.value;
+      renderAll500();
+    });
+
+    document.querySelectorAll('.range-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.allRange = btn.dataset.range;
+        document.querySelectorAll('.range-btn').forEach(b => {
+          b.className = b === btn
+            ? 'range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-900 text-white shrink-0'
+            : 'range-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-stone-100 text-stone-600 hover:bg-stone-200 shrink-0';
+        });
+        renderAll500();
+      });
+    });
+
+    document.getElementById('all500-table-wrap').addEventListener('click', (e) => {
+      const btn = e.target.closest('.jump-btn');
+      if (btn) jumpToWordStudy(Number(btn.dataset.jumpRank));
+    });
+
+    // Reset modal
+    const resetModal = document.getElementById('reset-modal');
+    document.getElementById('btn-home-reset').addEventListener('click', () => resetModal.classList.remove('hidden'));
+    document.getElementById('btn-reset-cancel').addEventListener('click', () => resetModal.classList.add('hidden'));
+    document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+      state = {
+        view: 'home', studyMode: 'new', dayNumber: 1, lastDate: getLocalDateStr(),
+        nextNewRank: 1, sessionQueue: [], sessionDone: 0,
+        todayTouched: [], todayMastered: [], todayMisses: {}, totalMisses: {}, masteredRanks: [],
+        history: [], blindMode: false, recScope: 'today', recFilter: 'all', allRange: 'all', allQuery: ''
+      };
+      saveState();
+      resetModal.classList.add('hidden');
+      renderView();
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (state.view !== 'study' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); handleSwipeChoice('known'); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); handleSwipeChoice('unknown'); }
+      else if (e.key === ' ') { e.preventDefault(); if (state.sessionQueue.length > 0) speakJapanese(wordMap.get(state.sessionQueue[0]).word); }
+      else if (e.key.toLowerCase() === 'z') { e.preventDefault(); undoLast(); }
+    });
+
+    // Backup & Restore
+    function isLocalStorageAvailable() {
+      try {
+        const k = '__jp_test__';
+        localStorage.setItem(k, '1');
+        localStorage.removeItem(k);
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function showBackupToast(msg, isError = false) {
+      const t = document.getElementById('backup-toast');
+      t.textContent = msg;
+      t.className = isError
+        ? 'text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2'
+        : 'text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2';
+      t.classList.remove('hidden');
+    }
+
+    const backupModal = document.getElementById('backup-modal');
+    document.getElementById('btn-backup-open').addEventListener('click', () => {
+      const hint = document.getElementById('storage-status-hint');
+      hint.textContent = isLocalStorageAvailable()
+        ? '当前浏览器支持自动保存；你也可以随时复制进度码或下载文件跨设备备份。'
+        : '当前预览环境限制了自动保存，关闭窗口后记录会重置；建议结束时复制进度码或下载备份文件。';
+      document.getElementById('backup-toast').classList.add('hidden');
+      backupModal.classList.remove('hidden');
+    });
+    document.getElementById('btn-backup-close').addEventListener('click', () => backupModal.classList.add('hidden'));
+
+    document.getElementById('btn-copy-backup').addEventListener('click', () => {
+      const payload = JSON.stringify(state);
+      let copied = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).catch(() => {});
+        copied = true;
+      }
+      if (!copied) {
+        const ta = document.getElementById('backup-input');
+        ta.value = payload;
+        ta.select();
+        try { document.execCommand('copy'); copied = true; } catch (e) {}
+      }
+      showBackupToast('已复制进度码！下次打开粘贴进来点「恢复进度」即可。');
+    });
+
+    document.getElementById('btn-download-backup').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jp_vocab_backup_day${state.dayNumber}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showBackupToast('已开始下载备份文件。');
+    });
+
+    function applyImportedJson(rawText) {
+      try {
+        const parsed = JSON.parse(rawText);
+        if (!parsed || typeof parsed.dayNumber !== 'number') {
+          showBackupToast('进度码格式不正确，请检查是否完整粘贴。', true);
+          return;
+        }
+        state = { ...state, ...parsed, view: 'home', history: [] };
+        saveState();
+        renderView();
+        showBackupToast(`已恢复到第 ${state.dayNumber} 天（已掌握 ${state.masteredRanks.length} 词）！`);
+      } catch (e) {
+        showBackupToast('解析失败，请确认粘贴的是完整的进度码。', true);
+      }
+    }
+
+    document.getElementById('btn-import-backup').addEventListener('click', () => {
+      const val = document.getElementById('backup-input').value.trim();
+      if (!val) { showBackupToast('请先粘贴进度码。', true); return; }
+      applyImportedJson(val);
+    });
+
+    document.getElementById('backup-file-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => applyImportedJson(String(reader.result || ''));
+      reader.readAsText(file);
+    });
+
+    // Boot
+    loadState();
+    renderView();
+  </script>
+</body>
+</html>
